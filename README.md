@@ -16,6 +16,14 @@ KukuTrack is built for a single flock so the numbers can never be confused. A ne
 
 On first run the app opens with the farm's own figures already entered (300 chicks arrived 04 Nov 2026, 20 lost in week one, chick mash, and the week 1-3 vaccines that were actually given). Edit or delete any of it — it is only a starting point.
 
+## Made for farmers who do not read easily
+
+- **Big buttons and pictures** (on by default): one tap per record, large targets, emoji beside every field and every action.
+- **No typing where it can be avoided** — numbers use − / + steppers, feed prices are one-tap chips of prices you used before, dates default to today.
+- **Spoken feedback** — every save is confirmed out loud, and the speaker button in the top bar reads the important numbers on the screen (Swahili voice if the phone has one, otherwise English).
+- **Picture confirmations** — deleting or erasing asks with two huge buttons ("Yes, delete" / "No, keep it") instead of a small system dialog, and a 9-second **UNDO** follows every delete.
+
+Both can be switched off in **Settings → Easier to use**.
 ## What it does
 
 - **Flock & mortality** — number of chicks, live count, every death recorded with date, count, cause and notes; mortality % and cause breakdown.

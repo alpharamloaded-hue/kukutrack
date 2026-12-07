@@ -190,6 +190,39 @@ main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast .t-undo{background:#fff;color:#12211a;border-radius:99px;padding:5px 13px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;flex:none}
 .toast .t-undo:active{background:#dcfce7}
+/* ---------- plain confirmation (big buttons, no reading needed) ---------- */
+.askbg{position:fixed;inset:0;background:rgba(10,20,14,.55);z-index:70;display:none;align-items:center;justify-content:center;padding:18px}
+.askbg.open{display:flex}
+.ask{background:var(--card);border-radius:22px;padding:20px 18px 16px;width:100%;max-width:400px;text-align:center;animation:up .18s ease}
+.ask .ic{font-size:46px;line-height:1}
+.ask .t{font-size:20px;font-weight:800;margin-top:6px}
+.ask .d{font-size:15px;color:var(--muted);margin-top:7px;line-height:1.45}
+.ask button{width:100%;min-height:60px;border-radius:15px;font-size:17.5px;font-weight:800;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:9px}
+.ask .yes{background:#b91c1c;color:#fff}
+.ask .yes.safe{background:var(--green)}
+.ask .no{background:#eef1ec;color:var(--ink);border:1px solid var(--line)}
+.ask button:active{transform:translateY(1px)}
+/* ---------- big buttons & pictures mode ---------- */
+body.simple{font-size:17px}
+body.simple .hint,body.simple .tiny{display:none}
+body.simple .btn{min-height:52px;font-size:16px}
+body.simple .quick button{padding:16px 6px;font-size:13.5px}
+body.simple .quick button .ic{font-size:28px}
+body.simple .tabbar button{font-size:11px}
+body.simple .tabbar button .ic{font-size:24px}
+body.simple .field input,body.simple .field select,body.simple .field textarea{font-size:19px;padding:14px 12px}
+body.simple .list li{padding:14px 12px}
+body.simple .list .li-t{font-size:15.5px}
+body.simple .stat .v{font-size:22px}
+body.simple .card-h h3{font-size:16px}
+/* ---------- steppers & price chips ---------- */
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input{text-align:center;font-size:20px;font-weight:800;flex:1;min-width:0}
+.stepbtn{width:54px;min-width:54px;height:54px;border-radius:14px;background:#eef1ec;border:1px solid var(--line);font-size:26px;font-weight:800;display:grid;place-items:center;line-height:1}
+.stepbtn:active{background:#dcfce7}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pchip{background:#dcfce7;color:#14532d;border-radius:99px;padding:10px 14px;font-weight:800;font-size:15px;border:1px solid #bbf7d0}
+.pchip:active{background:#bbf7d0}
 @media (max-width:400px){
   .stat .v{font-size:17px}
   .hero .num{font-size:40px}
@@ -208,6 +241,7 @@ main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
 <body>
 <header class="appbar">
   <div class="brand">KukuTrack <span id="farmName"></span></div>
+  <button class="icon-btn" data-act="speak" aria-label="Hear this screen">&#128264;</button>
   <button class="icon-btn" data-act="menu" aria-label="Menu">&#8942;</button>
 </header>
 <main id="view"></main>
@@ -220,6 +254,7 @@ main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
 </nav>
 <button class="fab" data-act="add:feed" aria-label="Add feed"><span class="ic">&#127806;</span>Add feed</button>
 <div class="sheet-bg" id="sheetBg"></div>
+<div class="askbg" id="askBg"></div>
 <div class="toast" id="toast"></div>
 <script>
 
@@ -301,7 +336,7 @@ function plural(n, one, many){ return n+' ' + (n===1?one:(many||one+'s')); }
 function baseState(){
   return {
     v:1,
-    settings:{ farmName:'', currency:'KSh', bagKg:50, polWeeks:18, traySize:30, lastBackup:null },
+    settings:{ farmName:'', currency:'KSh', bagKg:50, polWeeks:18, traySize:30, lastBackup:null, simple:true, voice:true },
     schedule: DEFAULT_SCHEDULE.map(function(x){ var c={}; for(var k in x) c[k]=x[k]; c.enabled = !x.defaultOff; return c; }),
     batches:[], activeId:null,
     deaths:[], feeds:[], vaccines:[], meds:[], expenses:[], eggs:[], incomes:[],
@@ -648,6 +683,7 @@ function render(){
   else if(tab==='reports') html = viewReports();
   else if(tab==='settings') html = viewSettings();
   v.innerHTML = html;
+  document.body.classList.toggle('simple', S.settings.simple!==false);
   $$('#tabbar button').forEach(function(btn){ btn.classList.toggle('on', btn.dataset.tab===tab); });
   window.scrollTo({top:0,behavior:'instant'});
 }
@@ -1144,6 +1180,14 @@ function viewSettings(){
     '<button type="submit" class="btn primary block">Save settings</button>'+
   '</form></div>';
 
+  html += '<div class="card"><div class="card-h"><h3>Easier to use</h3></div>'+
+    '<button class="btn '+(s.simple!==false?'primary':'ghost')+' block" data-act="toggle:simple">'+
+      (s.simple!==false?'\u2714 ':'')+'Big buttons and pictures</button>'+
+    '<button class="btn '+(s.voice!==false?'primary':'ghost')+' block" style="margin-top:8px" data-act="toggle:voice">'+
+      (s.voice!==false?'\u{1F50A} ':'\u{1F507} ')+'Spoken feedback</button>'+
+    '<button class="btn ghost block" style="margin-top:8px" data-act="speak">\u{1F5E3}\uFE0F Hear this screen</button>'+
+  '</div>';
+
   html += '<div class="card"><div class="card-h"><h3>Vaccination programme</h3>'+
     '<button class="btn sm ghost" data-act="add:vaccinetpl">+ Add</button></div>'+
     '<div class="tiny" style="margin-bottom:8px">Ages are in days from hatch. Changes apply to every flock.</div>'+
@@ -1180,7 +1224,7 @@ function viewSettings(){
 }
 function field(type,name,label,value,hint){
   var v = value==null?'':value;
-  return '<label class="field"><span>'+esc(label)+'</span>'+
+  return '<label class="field"><span>'+(FIELD_ICONS[name]?FIELD_ICONS[name]+' ':'')+esc(label)+'</span>'+
     '<input type="'+type+'" name="'+name+'" value="'+esc(v)+'"'+(type==='number'?' inputmode="decimal" step="any"':'')+'>'+
     (hint?'<span class="hint">'+esc(hint)+'</span>':'')+'</label>';
 }
@@ -1192,6 +1236,7 @@ function openSheet(title, body){
     '<button class="sheet-close" data-act="close:sheet" aria-label="Close">\u2715</button></div>'+body+'</div>';
   bg.classList.add('open');
   document.body.style.overflow = 'hidden';
+  decorateSheet(bg);
   setTimeout(function(){ var i=bg.querySelector('input,select,textarea'); if(i && window.innerWidth>720) i.focus(); }, 150);
 }
 function closeSheet(){
@@ -1200,6 +1245,17 @@ function closeSheet(){
   bg.innerHTML = '';
   document.body.style.overflow = '';
 }
+/* little pictures beside field labels so the form can be recognised, not read */
+var FIELD_ICONS = {
+  date:'\u{1F4C5}', feedType:'\u{1F33E}', qty:'\u{1F522}', unit:'\u2696\uFE0F', price:'\u{1F4B0}',
+  count:'\u{1F426}', cause:'\u2753', notes:'\u{1F4DD}', cost:'\u{1F4B0}', amount:'\u{1F4B0}',
+  product:'\u{1F48A}', cat:'\u{1F3F7}\uFE0F', dose:'\u{1F4CB}', withdrawal:'\u23F3',
+  collected:'\u{1F95A}', sold:'\u{1F4B5}', broken:'\u{1F95A}', priceUnit:'\u{1F4B0}',
+  chicksBought:'\u{1F425}', chickCost:'\u{1F4B0}', hatchDate:'\u{1F4C5}', polWeeks:'\u{1F4C6}',
+  breed:'\u{1F426}', name:'\u{1F3F7}\uFE0F', farmName:'\u{1F3E1}', currency:'\u{1F4B0}',
+  bagKg:'\u2696\uFE0F', traySize:'\u{1F95A}', age:'\u{1F4C6}', route:'\u{1F489}', repeat:'\u{1F501}',
+  doses:'\u{1F522}', slot:'\u{1F489}'
+};
 function fld(o){
   var v = o.value==null?'':o.value;
   var id = 'f_'+o.k;
@@ -1220,13 +1276,13 @@ function fld(o){
       (o.type==='number'?' inputmode="decimal" step="'+(o.step||'any')+'"':'')+
       (o.min!=null?' min="'+o.min+'"':'')+(o.max!=null?' max="'+o.max+'"':'')+'>';
   }
-  return '<label class="field"><span>'+esc(o.l)+(o.required?' *':'')+'</span>'+input+
+  return '<label class="field"><span>'+(FIELD_ICONS[o.k]?FIELD_ICONS[o.k]+' ':'')+esc(o.l)+(o.required?' *':'')+'</span>'+input+
     (o.hint?'<span class="hint">'+esc(o.hint)+'</span>':'')+'</label>';
 }
 function formHTML(formId, fields, submitLabel, extra){
   return '<form data-form="'+formId+'" class="form">'+(extra||'')+fields.join('')+
-    '<div class="form-actions"><button type="button" class="btn ghost" data-act="close:sheet">Cancel</button>'+
-    '<button type="submit" class="btn primary">'+esc(submitLabel||'Save')+'</button></div></form>';
+    '<div class="form-actions"><button type="button" class="btn ghost" data-act="close:sheet">\u2716 Cancel</button>'+
+    '<button type="submit" class="btn primary">\u2714 '+esc(submitLabel||'Save')+'</button></div></form>';
 }
 function readForm(form){
   var out = {};
@@ -1361,14 +1417,162 @@ var FORMS = {
   }
 };
 
+/* =====================  SPEECH + BIG-BUTTON HELPERS  ===================== */
+var SW_VOICE = null, EN_VOICE = null, voicesReady = false;
+function loadVoices(){
+  try{
+    if(!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices() || [];
+    if(!vs.length) return;
+    SW_VOICE = vs.filter(function(v){ return /^sw/i.test(v.lang); })[0] || null;
+    EN_VOICE = vs.filter(function(v){ return /^en[-_]KE/i.test(v.lang); })[0] ||
+               vs.filter(function(v){ return /^en[-_]GB/i.test(v.lang); })[0] ||
+               vs.filter(function(v){ return /^en/i.test(v.lang); })[0] || null;
+    voicesReady = true;
+  }catch(e){}
+}
+if(window.speechSynthesis){
+  loadVoices();
+  try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){}
+}
+/* Speak a short message. Swahili if the phone has a Swahili voice, else English. */
+function speak(sw, en, force){
+  if(!force && S.settings.voice===false) return;
+  try{
+    if(!window.speechSynthesis) return;
+    if(!voicesReady) loadVoices();
+    var text = SW_VOICE ? sw : en;
+    if(!text) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    var v = SW_VOICE || EN_VOICE;
+    if(v){ u.voice = v; u.lang = v.lang; }
+    u.rate = 0.92; u.pitch = 1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+var askCb = null;
+/* A confirmation with two huge buttons: no reading of a tiny system dialog. */
+function askConfirm(o){
+  var bg = $('#askBg'); if(!bg) return;
+  bg.innerHTML = '<div class="ask">'+
+    '<div class="ic">'+(o.icon||'\u2753')+'</div>'+
+    '<div class="t">'+esc(o.title||'')+'</div>'+
+    (o.detail?'<div class="d">'+esc(o.detail)+'</div>':'')+
+    '<button class="yes'+(o.safe?' safe':'')+'" data-act="ask:yes">'+esc(o.yes||'Yes')+'</button>'+
+    '<button class="no" data-act="ask:no">'+esc(o.no||'No')+'</button>'+
+    '</div>';
+  bg.classList.add('open');
+  askCb = o.onYes || null;
+  speak(o.sw, o.en);
+}
+function closeAsk(){
+  var bg = $('#askBg'); if(!bg) return;
+  bg.classList.remove('open'); bg.innerHTML=''; askCb = null;
+}
+
+/* Adds − / + steppers to number fields and one-tap price chips, so nothing has to be typed. */
+function decorateSheet(root){
+  $$('input[type="number"]', root).forEach(function(inp){
+    if(inp.dataset.stepper==='1') return;
+    if(/price|cost|amount/i.test(inp.name||'')) return;   // money fields: chips instead
+    var step = parseFloat(inp.getAttribute('step'));
+    if(!isFinite(step) || step<=0) step = 1;
+    var minA = inp.getAttribute('min'), min = minA!=null ? parseFloat(minA) : null;
+    var wrap = document.createElement('div');
+    wrap.className = 'stepper';
+    var minus = document.createElement('button');
+    minus.type='button'; minus.className='stepbtn'; minus.textContent='\u2212'; minus.setAttribute('aria-label','less');
+    var plus = document.createElement('button');
+    plus.type='button'; plus.className='stepbtn'; plus.textContent='+'; plus.setAttribute('aria-label','more');
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.appendChild(minus); wrap.appendChild(inp); wrap.appendChild(plus);
+    inp.dataset.stepper='1';
+    var bump = function(dir){
+      var v = parseFloat(inp.value);
+      if(!isFinite(v)) v = (min!=null && isFinite(min)) ? min : 0;
+      v = v + dir*step;
+      if(min!=null && isFinite(min) && v < min) v = min;
+      if(v<0) v = 0;
+      v = Math.round(v*100)/100;
+      inp.value = v;
+      inp.dispatchEvent(new Event('input',{bubbles:true}));
+      inp.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    minus.addEventListener('click', function(){ bump(-1); });
+    plus.addEventListener('click', function(){ bump(1); });
+  });
+
+  var pin = root.querySelector('input[name="price"]');
+  if(pin && !root.querySelector('.chips')){
+    var seen = {}, prices = [];
+    S.feeds.slice().sort(function(a,b){ return a.date<b.date?1:-1; }).forEach(function(r){
+      if(r.price && !seen[r.price]){ seen[r.price]=1; prices.push(r.price); }
+    });
+    if(prices.length){
+      var box = document.createElement('div');
+      box.className = 'chips';
+      prices.slice(0,4).forEach(function(pv){
+        var c = document.createElement('button');
+        c.type='button'; c.className='pchip'; c.textContent = money(pv);
+        c.addEventListener('click', function(){
+          pin.value = pv;
+          pin.dispatchEvent(new Event('input',{bubbles:true}));
+          pin.dispatchEvent(new Event('change',{bubbles:true}));
+        });
+        box.appendChild(c);
+      });
+      pin.insertAdjacentElement('afterend', box);
+    }
+  }
+}
+
+/* Reads the important numbers on the current screen out loud. */
+function speakScreen(){
+  var say = function(sw,en){ speak(sw,en,true); };
+  var b = activeBatch();
+  if(!b){ speak('Hakuna kundi bado.','No flock yet.', true); return; }
+  var st = computeStats(b.id), d = ageDays(b), toLay = diffDays(todayISO(), polDate(b));
+  var tab = S.ui.tab || 'home';
+  if(tab==='costs'){
+    say('Matumizi yote ni shilingi '+Math.round(st.total)+'. Chakula shilingi '+Math.round(st.feedCost)+'.',
+          'Total spent: '+Math.round(st.total)+' shillings. Feed: '+Math.round(st.feedCost)+' shillings.');
+  } else if(tab==='health'){
+    var ov = scheduleFor(b).filter(function(v){ return v.status==='overdue'; });
+    say(ov.length ? 'Chanjo '+ov.length+' zimechelewa.' : 'Chanjo zote ziko sawa.',
+          ov.length ? ov.length+' vaccinations overdue.' : 'All vaccinations are up to date.');
+  } else if(tab==='eggs'){
+    say('Mayai leo '+st.todayEggs+'. Faida shilingi '+Math.round(st.profit)+'.',
+          'Eggs today: '+st.todayEggs+'. Profit: '+Math.round(st.profit)+' shillings.');
+  } else if(tab==='reports'){
+    say('Ripoti. Matumizi shilingi '+Math.round(st.total)+'. Faida shilingi '+Math.round(st.profit)+'.',
+          'Report. Spent '+Math.round(st.total)+'. Profit '+Math.round(st.profit)+' shillings.');
+  } else {
+    say('Kuku '+st.live+' wanaishi. Siku '+d+'.'+ (toLay>0 ? ' Siku '+toLay+' kabla ya kutaga.' : ' Wameanza kutaga.'),
+          st.live+' live birds. Day '+d+'.'+(toLay>0 ? ' '+toLay+' days to point of lay.' : ' Laying has started.'));
+  }
+}
+
 /* =====================  HANDLERS  ===================== */
 function openAdd(kind){
   var b = activeBatch();
   if(kind==='batch' && S.batches.length){
-    if(!confirm('Start a new flock?\n\nYour current flock keeps its own records. Do this only when the flock is finished or sold.')) return;
+    askConfirm({
+      icon:'\u{1F423}', title:'Start a new flock?',
+      detail:'Your current flock keeps its own records. Only do this when the flock is finished or sold.',
+      yes:'\u2714 Yes, new flock', no:'\u2716 No, keep this one', safe:true,
+      sw:'Kuanza kundi jipya?', en:'Start a new flock?',
+      onYes:function(){ openAddNow('batch'); }
+    });
+    return;
   }
   if(kind!=='batch' && !b){ toast('Create a batch first'); return; }
-  var titles = {batch:'New batch',death:'Record a death',feed:'Add feed',med:'Add medicine',expense:'Add expense',egg:'Add eggs',income:'Add income'};
+  openAddNow(kind);
+}
+function openAddNow(kind){
+  var b = activeBatch();
+  var titles = {batch:'\u{1F425} New batch',death:'\u2620\uFE0F Record a death',feed:'\u{1F33E} Add feed',med:'\u{1F48A} Add medicine',expense:'\u{1F9FE} Add expense',egg:'\u{1F95A} Add eggs',income:'\u{1F4B5} Add income'};
   openSheet(titles[kind]||'Add', FORMS[kind](b && b.id));
   if(kind==='feed') bindFeedPreview();
   if(kind==='egg') bindEggPreview();
@@ -1427,6 +1631,7 @@ function onSubmit(e){
     S.settings.polWeeks = Math.max(1, num(d.polWeeks)||18);
     S.settings.traySize = Math.max(1, num(d.traySize)||30);
     save(); closeSheet(); render(); toast('Settings saved');
+    speak('Mipangilio imehifadhiwa.','Settings saved.');
     return;
   }
   if(kind==='vaccinetpl'){
@@ -1445,12 +1650,14 @@ function onSubmit(e){
     S.vaccines.push({ id:uid(), batchId:b.id, slot:slot, name:s.name, age:s.age, route:s.route,
       date: d.date||todayISO(), cost:num(d.cost), doses:num(d.doses), notes:d.notes||'' });
     save(); closeSheet(); render(); toast('Vaccination recorded');
+    speak('Chanjo imeandikwa.','Vaccination recorded.');
     return;
   }
   if(kind==='death'){
     S.deaths.push({ id:uid(), batchId:b.id, date:d.date||todayISO(), count:Math.max(1,Math.round(num(d.count))||1),
       cause:d.cause||'Unknown', notes:d.notes||'' });
     save(); closeSheet(); render(); toast('Death recorded');
+    speak('Kifo kimeandikwa. Ndege '+(Math.max(1,Math.round(num(d.count))||1))+'.','Death recorded. '+(Math.max(1,Math.round(num(d.count))||1))+' birds.');
     return;
   }
   if(kind==='feed'){
@@ -1459,17 +1666,20 @@ function onSubmit(e){
       qty:q, unit:unit, bags: unit==='bags'? q : q/(+S.settings.bagKg||1), kg:kgq,
       price:num(d.price), cost:q*num(d.price), notes:d.notes||'' });
     save(); closeSheet(); render(); toast('Feed added');
+    speak('Chakula kimehifadhiwa. Shilingi '+Math.round(q*num(d.price))+'.','Feed saved. '+Math.round(q*num(d.price))+' shillings.');
     return;
   }
   if(kind==='med'){
     S.meds.push({ id:uid(), batchId:b.id, date:d.date||todayISO(), product:(d.product||'').trim(),
       cat:d.cat, dose:d.dose||'', cost:num(d.cost), withdrawal:Math.max(0,Math.round(num(d.withdrawal))||0), notes:d.notes||'' });
     save(); closeSheet(); render(); toast('Medicine saved');
+    speak('Dawa imehifadhiwa.','Medicine saved.');
     return;
   }
   if(kind==='expense'){
     S.expenses.push({ id:uid(), batchId:b.id, date:d.date||todayISO(), cat:d.cat, amount:num(d.amount), notes:d.notes||'' });
     save(); closeSheet(); render(); toast('Expense added');
+    speak('Gharama imehifadhiwa. Shilingi '+Math.round(num(d.amount))+'.','Expense saved. '+Math.round(num(d.amount))+' shillings.');
     return;
   }
   if(kind==='egg'){
@@ -1478,11 +1688,13 @@ function onSubmit(e){
       broken:Math.max(0,Math.round(num(d.broken))||0), sold:Math.max(0,Math.round(num(d.sold))||0),
       pricePerEgg:perEgg });
     save(); closeSheet(); render(); toast('Eggs saved');
+    speak('Mayai yamehifadhiwa. Mayai '+Math.max(0,Math.round(num(d.collected)))+'.','Eggs saved. '+Math.max(0,Math.round(num(d.collected)))+' eggs.');
     return;
   }
   if(kind==='income'){
     S.incomes.push({ id:uid(), batchId:b.id, date:d.date||todayISO(), cat:d.cat, amount:num(d.amount), notes:d.notes||'' });
     save(); closeSheet(); render(); toast('Income added');
+    speak('Mapato yamehifadhiwa.','Income saved.');
     return;
   }
 }
@@ -1518,16 +1730,42 @@ function onClick(e){
     for(var i=0;i<list.length;i++){ if(list[i].id===id) idx=i; }
     if(idx<0) return;
     var row = list[idx];
-    var label = {deaths:'this death record',feeds:'this feed entry',vaccines:'this vaccination',meds:'this medicine',expenses:'this expense',eggs:'this egg entry',incomes:'this income'}[k2]||'this record';
+    var label = {deaths:'death record',feeds:'feed entry',vaccines:'vaccination',meds:'medicine',expenses:'expense',eggs:'egg entry',incomes:'income'}[k2]||'record';
     var quiet = t.getAttribute('data-quiet')==='1';
-    if(!quiet){
-      var what = describeRow(k2, row);
-      if(!confirm('Are you sure you want to delete '+label+'?\n\n'+(what? what+'\n\n':'')+'Tap OK to delete. You can undo straight after.')) return;
+    var doDelete = function(){
+      pendingUndo = { kind:k2, row:row, index:idx, expires:Date.now()+9000 };
+      S[k2] = list.slice(0, idx).concat(list.slice(idx+1));
+      save(); if(k2==='vaccines'){ closeSheet(); } render();
+      toast(quiet ? 'Vaccination un-marked' : 'Deleted', 'Undo');
+      speak('Imefutwa. Bonyeza Rudisha kuirudisha.', 'Deleted. Tap undo to put it back.');
+    };
+    if(quiet){ doDelete(); return; }
+    askConfirm({
+      icon:'\u{1F5D1}\uFE0F', title:'Delete this '+label+'?',
+      detail:describeRow(k2, row),
+      yes:'\u2714 Yes, delete', no:'\u2716 No, keep it',
+      sw:'Kufuta kumbukumbu hii?', en:'Delete this record?',
+      onYes:doDelete
+    });
+    return;
+  }
+  if(kind==='ask'){
+    if(p[1]==='yes'){ var cb = askCb; closeAsk(); if(cb) cb(); }
+    else closeAsk();
+    return;
+  }
+  if(kind==='speak'){ if(S.settings.voice===false){ S.settings.voice = true; save(); } speakScreen(); return; }
+  if(kind==='toggle'){
+    if(p[1]==='simple'){
+      S.settings.simple = !(S.settings.simple!==false);
+      save(); render(); toast(S.settings.simple ? 'Big buttons on' : 'Big buttons off');
     }
-    pendingUndo = { kind:k2, row:row, index:idx, expires:Date.now()+9000 };
-    S[k2] = list.slice(0, idx).concat(list.slice(idx+1));
-    save(); if(k2==='vaccines'){ closeSheet(); } render();
-    toast(quiet ? 'Vaccination un-marked' : 'Deleted', 'Undo');
+    if(p[1]==='voice'){
+      S.settings.voice = !(S.settings.voice!==false);
+      save(); render();
+      if(S.settings.voice) speak('Sauti imewaka.','Voice is on.');
+      else toast('Voice off');
+    }
     return;
   }
   if(kind==='undo'){
@@ -1537,6 +1775,7 @@ function onClick(e){
     back.splice(Math.min(u.index, back.length), 0, u.row);
     S[u.kind] = back;
     save(); render(); toast('Put back');
+    speak('Imerudishwa.','Put back.');
     return;
   }
   if(kind==='settings'){ closeSheet(); S.ui.tab='settings'; save(); render(); return; }
@@ -1629,9 +1868,17 @@ function importBackup(){
       try{
         var data = JSON.parse(String(r.result));
         if(!data || !Array.isArray(data.batches)) throw new Error('bad file');
-        if(!confirm('Replace all data on this phone with the backup?')) return;
-        S = mergeState(baseState(), data);
-        saveNow(); render(); toast('Backup restored');
+        askConfirm({
+          icon:'\u{1F4E5}', title:'Restore this backup?',
+          detail:'It replaces everything currently on this phone.',
+          yes:'\u2714 Yes, restore', no:'\u2716 No', safe:true,
+          sw:'Kurudisha nakala?', en:'Restore this backup?',
+          onYes:function(){
+            S = mergeState(baseState(), data);
+            saveNow(); render(); toast('Backup restored');
+            speak('Nakala imerudishwa.','Backup restored.');
+          }
+        });
       }catch(err){ alert('That file is not a valid KukuTrack backup.'); }
     };
     r.readAsText(file);
@@ -1639,9 +1886,16 @@ function importBackup(){
   inp.click();
 }
 function wipeAll(){
-  if(!confirm('Erase ALL records on this phone? This cannot be undone.')) return;
-  if(!confirm('Really erase everything? Export a backup first if unsure.')) return;
-  S = baseState(); saveNow(); render(); toast('All data erased');
+  askConfirm({
+    icon:'\u26A0\uFE0F', title:'Erase everything?',
+    detail:'All flocks, deaths, feeds, costs and eggs on this phone will be gone. This cannot be undone.',
+    yes:'\u2714 Yes, erase all', no:'\u2716 No, keep my records',
+    sw:'Kufuta kila kitu?', en:'Erase everything?',
+    onYes:function(){
+      S = baseState(); saveNow(); render(); toast('All data erased');
+      speak('Kila kitu kimefutwa.','All data erased.');
+    }
+  });
 }
 
 var CSV_SETS = {
