@@ -55,12 +55,16 @@ main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
 .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
 .stat .v{font-size:19px;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
 .stat .s{font-size:11px;color:var(--muted)}
-.hero{background:linear-gradient(160deg,#166534,#14532d);color:#fff;border:0;border-radius:18px;padding:16px;position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero{background:linear-gradient(160deg,#166534,#14532d);color:#fff;border:0;border-radius:18px;padding:16px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.06)}
 .hero .num{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .hero .num small{font-size:14px;font-weight:600;opacity:.8;margin-left:6px;letter-spacing:0}
 .hero .age{font-size:15px;font-weight:600;margin-top:4px;opacity:.95}
 .hero .foot{font-size:12px;opacity:.8;margin-top:8px}
+.hero .chev{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);
+  display:grid;place-items:center;font-size:24px;font-weight:700;line-height:1;padding-bottom:3px}
+.hero:active .chev{background:rgba(255,255,255,.34)}
+body.simple .hero .chev{width:42px;height:42px;font-size:27px}
 .bar{height:7px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden;margin-top:12px}
 .bar i{display:block;height:100%;background:#fbbf24;border-radius:99px;transition:width .4s ease}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 15px;border-radius:12px;font-weight:700;font-size:15px;background:#eef1ec;color:var(--ink);border:1px solid transparent}
@@ -746,7 +750,8 @@ function viewHome(){
   var next = nextVaccines(b, 3);
 
   var html = batchBar() +
-    '<div class="hero">'+
+    '<div class="hero" data-act="tab:flock" role="button" aria-label="Open the flock page">'+
+      '<span class="chev">\u203A</span>'+
       '<div class="num">'+st.live.toLocaleString('en-US')+'<small>live birds</small></div>'+
       '<div class="age" style="margin-top:6px">'+esc(b.name)+'</div>'+
       hero+
