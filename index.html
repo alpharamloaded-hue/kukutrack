@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<title>KukuTrack — Layer Flock Manager</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Offline layers management: chicks to point of lay, mortality, feed, vaccines, costs and eggs.">
+<style>
+:root{
+  --green:#166534; --green-d:#14532d; --green-l:#dcfce7;
+  --amber:#b45309; --amber-l:#fef3c7;
+  --bg:#f5f6f2; --card:#fff; --ink:#12211a; --muted:#5b6b62;
+  --line:#e3e7e1; --red:#b91c1c; --red-l:#fee2e2; --blue:#1d4ed8;
+  --r:14px; --shadow:0 1px 2px rgba(18,33,26,.06),0 6px 18px rgba(18,33,26,.05);
+  --nav-h:62px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.01em}
+h2{font-size:19px}h3{font-size:16px}
+a{color:var(--green)}
+.small{font-size:13px;color:var(--muted)}
+.tiny{font-size:12px;color:var(--muted)}
+.b{font-weight:700}
+.mono{font-variant-numeric:tabular-nums}
+.appbar{position:sticky;top:0;z-index:30;background:var(--green-d);color:#fff;
+  padding:calc(9px + env(safe-area-inset-top)) 14px 9px;display:flex;align-items:center;gap:10px}
+.appbar .brand{font-weight:800;font-size:18px;letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px;flex:1;min-width:0}
+.appbar .brand span{font-weight:500;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{color:#fff;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;line-height:1;background:rgba(255,255,255,.12)}
+.icon-btn:active{background:rgba(255,255,255,.25)}
+main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.card.flush{padding:0;overflow:hidden}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.card-h h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px}
+.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.stat .v{font-size:19px;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
+.stat .s{font-size:11px;color:var(--muted)}
+.hero{background:linear-gradient(160deg,#166534,#14532d);color:#fff;border:0;border-radius:18px;padding:16px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero .num{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hero .num small{font-size:14px;font-weight:600;opacity:.8;margin-left:6px;letter-spacing:0}
+.hero .age{font-size:15px;font-weight:600;margin-top:4px;opacity:.95}
+.hero .foot{font-size:12px;opacity:.8;margin-top:8px}
+.bar{height:7px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:#fbbf24;border-radius:99px;transition:width .4s ease}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 15px;border-radius:12px;font-weight:700;font-size:15px;background:#eef1ec;color:var(--ink);border:1px solid transparent}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--green);color:#fff}
+.btn.amber{background:var(--amber);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:var(--red-l);color:var(--red)}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn.block{display:flex;width:100%}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.quick button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:var(--shadow)}
+.quick button .ic{font-size:19px;line-height:1}
+.quick button:active{background:#eef1ec}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:#eef1ec;color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--green-l);color:#166534}
+.chip.warn{background:var(--amber-l);color:#92400e}
+.chip.bad{background:var(--red-l);color:var(--red)}
+.chip.info{background:#e0e7ff;color:var(--blue)}
+.batchbar{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.batchbar select{flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;box-shadow:var(--shadow)}
+.batchbar .add{width:44px;height:44px;border-radius:12px;background:var(--green);color:#fff;font-size:22px;display:grid;place-items:center;flex:none}
+.seg{display:flex;gap:4px;background:#e9ece6;padding:4px;border-radius:12px;margin-bottom:12px;overflow:auto}
+.seg button{flex:1;padding:8px 6px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .li-main{flex:1;min-width:0}
+.list .li-t{font-weight:600;font-size:14.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.list .li-s{font-size:12px;color:var(--muted);margin-top:1px}
+.list .li-r{font-weight:800;font-size:14.5px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:14px;color:var(--muted)}
+.row .r{font-weight:700;font-variant-numeric:tabular-nums;font-size:14.5px}
+.row.total{border-top:2px solid var(--ink);border-bottom:0;margin-top:4px;padding-top:10px}
+.row.total .l{font-weight:800;color:var(--ink);font-size:15px}
+.row.total .r{font-size:18px}
+.empty{padding:22px 12px;text-align:center;color:var(--muted);font-size:14px}
+.alert{display:flex;gap:10px;padding:11px 12px;border-radius:12px;margin-bottom:8px;font-size:13.5px;border:1px solid}
+.alert .ic{font-size:17px;line-height:1.2}
+.alert .t{font-weight:700;margin-bottom:1px}
+.alert.warn{background:var(--amber-l);border-color:#fde68a;color:#7c2d12}
+.alert.bad{background:var(--red-l);border-color:#fecaca;color:#7f1d1d}
+.alert.info{background:#eef2ff;border-color:#e0e7ff;color:#1e3a8a}
+.bars{display:flex;flex-direction:column;gap:7px}
+.brow{display:grid;grid-template-columns:104px 1fr 62px;align-items:center;gap:8px;font-size:12.5px}
+.brow .tr{height:10px;background:#eef1ec;border-radius:99px;overflow:hidden}
+.brow .tr i{display:block;height:100%;border-radius:99px;background:var(--green)}
+.brow .vl{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.donut-wrap{display:flex;gap:14px;align-items:center}
+.donut{width:112px;height:112px;flex:none}
+.legend{font-size:12.5px;display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.legend div{display:flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:3px;flex:none}
+.dbarrow{display:flex;align-items:flex-end;gap:4px;height:70px;padding-top:6px}
+.dbar{flex:1;background:#bbf7d0;border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.dbar.bad{background:#fecaca}
+.dbar span{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:9.5px;color:var(--muted);font-weight:700}
+.mil{position:relative;padding-left:20px}
+.mil:before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.mil .m{position:relative;padding:5px 0;font-size:13.5px}
+.mil .m:before{content:"";position:absolute;left:-20px;top:11px;width:10px;height:10px;border-radius:50%;background:#cbd5c8;border:2px solid var(--card)}
+.mil .m.done:before{background:var(--green)}
+.mil .m.now:before{background:var(--amber);box-shadow:0 0 0 3px var(--amber-l)}
+.mil .m b{font-weight:700}
+.mil .m .d{color:var(--muted);font-size:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th,.tbl td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+/* ---------- tab bar ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;
+  background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(8px)}
+.tabbar button{flex:1;height:var(--nav-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;color:#8a978f}
+.tabbar button .ic{font-size:20px;line-height:1;filter:grayscale(1);opacity:.7}
+.tabbar button.on{color:var(--green)}
+.tabbar button.on .ic{filter:none;opacity:1}
+/* ---------- sheet ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(10,20,14,.45);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;
+  border-radius:20px 20px 0 0;padding:6px 16px calc(20px + env(safe-area-inset-bottom));
+  animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-h{position:sticky;top:0;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 8px;border-bottom:1px solid var(--line);margin-bottom:12px;z-index:2}
+.sheet-h h3{font-size:17px}
+.sheet-close{width:34px;height:34px;border-radius:50%;background:#eef1ec;font-size:17px;display:grid;place-items:center;color:var(--muted)}
+.form{display:flex;flex-direction:column;gap:11px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field>span{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.field input,.field select,.field textarea{
+  width:100%;padding:11px 12px;border-radius:11px;border:1px solid #d7dcd5;background:#fbfcfa;font-size:16px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #86efac;border-color:var(--green);background:#fff}
+.field textarea{min-height:64px;resize:vertical}
+.field .hint{font-size:11.5px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-actions{display:flex;gap:8px;margin-top:6px}
+.form-actions .btn{flex:1}
+.preview{background:var(--green-l);border-radius:10px;padding:8px 11px;font-size:13.5px;font-weight:700;color:#14532d}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 11px;font-size:12.5px;color:#78350f}
+.sep{height:1px;background:var(--line);margin:4px 0}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:13px 4px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600;text-align:left}
+.menu-item:last-child{border-bottom:0}
+.menu-item .ic{font-size:19px;width:26px;text-align:center}
+.menu-item .sub{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px);transform:translate(-50%,20px);z-index:80;
+  background:#12211a;color:#fff;padding:10px 16px;border-radius:99px;font-size:13.5px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:400px){
+  .stat .v{font-size:17px}
+  .hero .num{font-size:40px}
+  .quick button{font-size:12px}
+  .tabbar button{font-size:10px}
+}
+@media print{
+  .appbar,.tabbar,.batchbar,.quick,.btn,.seg,.icon-btn,.no-print{display:none!important}
+  body{background:#fff;padding:0}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  .hero{background:#14532d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="brand">KukuTrack <span id="farmName"></span></div>
+  <button class="icon-btn" data-act="menu" aria-label="Menu">&#8942;</button>
+</header>
+<main id="view"></main>
+<nav class="tabbar" id="tabbar">
+  <button data-act="tab:home" data-tab="home"><em class="ic">&#127968;</em>Home</button>
+  <button data-act="tab:flock" data-tab="flock"><em class="ic">&#128020;</em>Flock</button>
+  <button data-act="tab:costs" data-tab="costs"><em class="ic">&#128176;</em>Costs</button>
+  <button data-act="tab:health" data-tab="health"><em class="ic">&#128137;</em>Health</button>
+  <button data-act="tab:eggs" data-tab="eggs"><em class="ic">&#129370;</em>Eggs</button>
+</nav>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="toast" id="toast"></div>
+<script>
+
+(function(){
+'use strict';
+
+/* =========================================================================
+   KukuTrack — offline layer-flock manager
+   All data lives in localStorage on this device. No network, no accounts.
+   ========================================================================= */
+
+var APP_VERSION = '1.0.0';
+var STORE_KEY = 'kukutrack.v1';
+
+var CAUSES = ['Disease / outbreak','Heat stress','Cold / chilling','Predator','Crushing / suffocation','Starvation / dehydration','Weak / culled','Sold / removed','Unknown','Other'];
+var FEED_TYPES = ['Chick mash (starter)','Growers mash','Layers mash','Concentrate','Whole grain','Other'];
+var EXPENSE_CATS = ['Labour','Litter / bedding','Transport','Equipment','Water','Electricity','Housing repair','Vet / consultation','Other'];
+var MED_CATS = ['Antibiotic','Coccidiostat','Vitamin / tonic','Dewormer','Disinfectant','Electrolytes','Other'];
+var INCOME_CATS = ['Eggs (bulk)','Spent hens','Manure','Other'];
+var BREEDS = ['Kenbro','KARI Kienyeji','Harco','Bovans Brown','Lohmann Brown','Isa Brown','Sasso','Kuroiler','Local / mixed','Other'];
+
+var DEFAULT_SCHEDULE = [
+  {key:'marek',    name:"Marek's disease",            age:1,   route:'Injection (hatchery)', note:'Normally done at the hatchery before the chicks travel.'},
+  {key:'nd_hb1',   name:'Newcastle HB1',              age:7,   route:'Eye drop / intranasal', note:'First Newcastle protection.'},
+  {key:'ibd1',     name:'Gumboro (IBD) 1st dose',     age:14,  route:'Drinking water',       note:'Thirst the birds 1-2 hours first, then mix in clean water.'},
+  {key:'ibd2',     name:'Gumboro (IBD) 2nd dose',     age:21,  route:'Drinking water',       note:''},
+  {key:'nd_las1',  name:'Newcastle Lasota',           age:28,  route:'Drinking water / eye drop', note:''},
+  {key:'fowlpox',  name:'Fowl Pox',                   age:42,  route:'Wing web stab',        note:''},
+  {key:'nd_las2',  name:'Newcastle Lasota booster',   age:56,  route:'Drinking water',       note:''},
+  {key:'ib',       name:'Infectious Bronchitis (IB)', age:63,  route:'Drinking water / eye drop', note:'Often given combined with Newcastle (Ma5 + Clone30).'},
+  {key:'deworm1',  name:'Deworming',                  age:56,  route:'Drinking water / feed', repeat:84, note:'Repeat every 8-12 weeks.'},
+  {key:'nd_kill',  name:'Newcastle killed (oil)',     age:112, route:'Injection',            note:'Before point of lay — protects through the laying cycle.'},
+  {key:'ib_kill',  name:'IB killed (oil)',            age:112, route:'Injection',            note:''},
+  {key:'nd_boost', name:'Newcastle Lasota booster',   age:126, route:'Drinking water',       repeat:70, note:'Repeat every 10 weeks during lay.'}
+];
+
+/* ---------------- tiny utils ---------------- */
+function $(sel, root){ return (root||document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function sum(arr, fn){ var t=0; for(var i=0;i<arr.length;i++){ t += fn? +fn(arr[i])||0 : +arr[i]||0; } return t; }
+function clamp(n,a,b){ return Math.max(a, Math.min(b, n)); }
+function round(n,d){ var p=Math.pow(10,d||0); return Math.round(n*p)/p; }
+
+function pad(n){ return n<10?'0'+n:''+n; }
+function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parseISO(s){ if(!s) return null; var p=String(s).slice(0,10).split('-'); if(p.length!==3) return null;
+  var d=new Date(+p[0], +p[1]-1, +p[2]); return isNaN(d.getTime())?null:d; }
+function isoOf(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function addDays(iso, n){ var d=parseISO(iso); if(!d) return iso; d.setDate(d.getDate()+n); return isoOf(d); }
+function diffDays(a,b){ var da=parseISO(a), db=parseISO(b); if(!da||!db) return 0;
+  return Math.round((db.getTime()-da.getTime())/86400000); }
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtDate(iso){ var d=parseISO(iso); if(!d) return '—';
+  return pad(d.getDate())+' '+MONTHS[d.getMonth()]+' '+d.getFullYear(); }
+function fmtShort(iso){ var d=parseISO(iso); if(!d) return '—'; return pad(d.getDate())+' '+MONTHS[d.getMonth()]; }
+function money(n){
+  var v = Math.round(+n||0);
+  return S.settings.currency + ' ' + v.toLocaleString('en-US');
+}
+function money2(n){
+  var v = Math.round((+n||0)*100)/100;
+  return S.settings.currency + ' ' + v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function kg(n){ return (Math.round((+n||0)*10)/10).toLocaleString('en-US'); }
+function trayText(eggs){
+  var n = (+eggs||0)/(+S.settings.traySize||30);
+  var s = n<10 ? (Math.round(n*10)/10) : Math.round(n);
+  return s + (s===1?' tray':' trays');
+}
+function plural(n, one, many){ return n+' ' + (n===1?one:(many||one+'s')); }
+
+/* ---------------- state ---------------- */
+function baseState(){
+  return {
+    v:1,
+    settings:{ farmName:'', currency:'KSh', bagKg:50, polWeeks:18, traySize:30, lastBackup:null },
+    schedule: DEFAULT_SCHEDULE.map(function(x){ var c={}; for(var k in x) c[k]=x[k]; c.enabled=true; return c; }),
+    batches:[], activeId:null,
+    deaths:[], feeds:[], vaccines:[], meds:[], expenses:[], eggs:[], incomes:[],
+    ui:{ tab:'home', costTab:'feed', reportAll:false, lastSaved:null }
+  };
+}
+var S = baseState();
+var storageOK = true;
+
+function load(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      var p = JSON.parse(raw);
+      if(p && typeof p==='object'){
+        S = mergeState(baseState(), p);
+      }
+    }
+  }catch(e){
+    storageOK = false;
+    console.warn('Storage unavailable', e);
+  }
+}
+function mergeState(def, src){
+  for(var k in def){
+    if(!(k in src)) continue;
+    if(k==='settings' || k==='ui'){ for(var j in def[k]) if(j in src[k]) def[k][j]=src[k][j]; }
+    else def[k] = src[k];
+  }
+  if(!def.schedule || !def.schedule.length) def.schedule = baseState().schedule;
+  return def;
+}
+var saveTimer=null;
+function save(){
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 120);
+}
+function saveNow(){
+  try{
+    S.ui.lastSaved = new Date().toISOString();
+    localStorage.setItem(STORE_KEY, JSON.stringify(S));
+  }catch(e){
+    storageOK = false;
+    toast('Could not save — phone storage is full or blocked');
+  }
+}
+function persistStorage(){
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+}
+
+/* ---------------- queries ---------------- */
+function batchById(id){ for(var i=0;i<S.batches.length;i++) if(S.batches[i].id===id) return S.batches[i]; return null; }
+function activeBatch(){ return batchById(S.activeId) || S.batches[0] || null; }
+function rowsFor(kind, batchId){
+  return S[kind].filter(function(r){ return r.batchId===batchId; });
+}
+function byDateAsc(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }
+
+/* ---------------- age / stage ---------------- */
+function ageDays(b, atISO){
+  if(!b) return 0;
+  return diffDays(b.hatchDate, atISO || todayISO()) + 1;
+}
+function polWeeks(b){ return (+b.polWeeks || +S.settings.polWeeks || 18); }
+function polDate(b){ return addDays(b.hatchDate, polWeeks(b)*7 - 1); }
+function ageLabel(days){
+  var w = Math.floor(days/7), d = days%7;
+  if(days < 14) return days + (days===1?' day':' days');
+  if(d<1) return w + ' weeks';
+  return w + ' wks ' + d + ' d';
+}
+function stageOf(b){
+  var w = ageDays(b)/7, pol = polWeeks(b);
+  if(w < 4)  return {name:'Brooder (chick)', key:'brooder', pct: w/4};
+  if(w < 8)  return {name:'Grower',          key:'grower',  pct: (w-4)/4};
+  if(w < 16) return {name:'Developer',       key:'developer', pct:(w-8)/8};
+  if(w < pol) return {name:'Pre-lay (pullet)', key:'prelay', pct:(w-16)/Math.max(1,pol-16)};
+  return {name:'Layer', key:'layer', pct:1};
+}
+function milestones(b){
+  var pol = polWeeks(b);
+  return [
+    {t:'Chicks arrive', d:b.hatchDate, note:b.chicksBought+' chicks'},
+    {t:'Brooding ends (4 wks)', d:addDays(b.hatchDate,28)},
+    {t:'Grower phase ends (8 wks)', d:addDays(b.hatchDate,56)},
+    {t:'Developer phase ends (16 wks)', d:addDays(b.hatchDate,112)},
+    {t:'Point of lay ('+pol+' wks)', d:polDate(b)},
+    {t:'Peak lay (~30 wks)', d:addDays(b.hatchDate, pol*7 + 84)}
+  ];
+}
+
+/* ---------------- vaccination schedule ---------------- */
+function scheduleFor(b){
+  if(!b) return [];
+  var out = [], today = todayISO(), maxAge = 420;
+  S.schedule.filter(function(t){ return t.enabled!==false; }).forEach(function(t){
+    var ages = [ +t.age ];
+    if(+t.repeat > 0){
+      var a = +t.age + +t.repeat;
+      while(a <= maxAge){ ages.push(a); a += +t.repeat; }
+    }
+    ages.forEach(function(age){
+      var due = addDays(b.hatchDate, age-1);
+      var slot = t.key + ':' + age;
+      var given = S.vaccines.filter(function(v){ return v.batchId===b.id && v.slot===slot; })[0] || null;
+      var status = given ? 'given' : (diffDays(due, today) > 0 ? 'overdue' : (diffDays(due, today) >= -7 ? 'due' : 'upcoming'));
+      out.push({ slot:slot, key:t.key, name:t.name, age:age, due:due, route:t.route, note:t.note,
+                 repeat:t.repeat||0, given:given, status:status });
+    });
+  });
+  out.sort(function(x,y){ return x.age - y.age; });
+  return out;
+}
+function nextVaccines(b, n){
+  if(!b) return [];
+  return scheduleFor(b).filter(function(v){ return v.status!=='given'; }).slice(0, n||3);
+}
+
+/* ---------------- stats ---------------- */
+function computeStats(batchIds){
+  var ids = Array.isArray(batchIds) ? batchIds : (batchIds ? [batchIds] : S.batches.map(function(b){ return b.id; }));
+  var set = {}; ids.forEach(function(i){ set[i]=1; });
+  var inSet = function(r){ return set[r.batchId]; };
+  var bs = S.batches.filter(function(b){ return set[b.id]; });
+
+  var chicks = sum(bs, function(b){ return +b.chicksBought||0; });
+  var chickCost = sum(bs, function(b){ return +b.chickCost||0; });
+  var deaths = S.deaths.filter(inSet);
+  var dead = sum(deaths, function(d){ return +d.count||0; });
+  var live = Math.max(0, chicks - dead);
+
+  var feeds = S.feeds.filter(inSet);
+  var feedKg = sum(feeds, function(f){ return +f.kg||0; });
+  var feedCost = sum(feeds, function(f){ return +f.cost||0; });
+  var vacs = S.vaccines.filter(inSet);
+  var vacCost = sum(vacs, function(v){ return +v.cost||0; });
+  var meds = S.meds.filter(inSet);
+  var medCost = sum(meds, function(m){ return +m.cost||0; });
+  var exps = S.expenses.filter(inSet);
+  var otherCost = sum(exps, function(e){ return +e.amount||0; });
+
+  var total = chickCost + feedCost + vacCost + medCost + otherCost;
+  var eggs = S.eggs.filter(inSet);
+  var eggTotal = sum(eggs, function(e){ return +e.collected||0; });
+  var eggSold = sum(eggs, function(e){ return +e.sold||0; });
+  var eggRevenue = sum(eggs, function(e){ return (+e.sold||0) * (+e.pricePerEgg||0); });
+  var incs = S.incomes.filter(inSet);
+  var otherIncome = sum(incs, function(i){ return +i.amount||0; });
+  var income = eggRevenue + otherIncome;
+
+  var firstEggDate = null;
+  var eggDates = eggs.map(function(e){ return e.date; }).sort();
+  if(eggDates.length) firstEggDate = eggDates[0];
+  var eggDays = firstEggDate ? (diffDays(firstEggDate, todayISO())+1) : 0;
+  var avgLay = (eggDays>0 && live>0) ? (eggTotal/(live*eggDays)*100) : 0;
+
+  var lastEgg = eggs.slice().sort(byDateAsc).pop();
+  var todayEggs = sum(eggs.filter(function(e){ return e.date===todayISO(); }), function(e){ return +e.collected||0; });
+
+  var mortalityPct = chicks ? dead/chicks*100 : 0;
+  var perBird = live ? total/live : 0;
+  var perPlaced = chicks ? total/chicks : 0;
+  var lostValue = chicks ? dead * (chickCost/chicks) : 0;
+  var feedPerBird = live ? feedKg/live : 0;
+  var costPerKg = feedKg ? feedCost/feedKg : 0;
+  var costPerEgg = eggTotal ? total/eggTotal : 0;
+  var feedPerEgg = eggTotal ? feedCost/eggTotal : 0;
+  var avgEggPrice = eggSold ? eggRevenue/eggSold : 0;
+  var profit = income - total;
+  var breakEvenEggs = avgEggPrice ? Math.ceil(total/avgEggPrice) : 0;
+  var trays = eggTotal / (+S.settings.traySize||30);
+
+  var causes = {};
+  deaths.forEach(function(d){ var c = d.cause||'Unknown'; causes[c] = (causes[c]||0) + (+d.count||0); });
+  var causeRows = Object.keys(causes).map(function(k){ return {label:k, value:causes[k]}; })
+    .sort(function(a,b){ return b.value-a.value; });
+
+  var vacTotal = vacs.length;
+  var sch = bs.length===1 ? scheduleFor(bs[0]) : [];
+  var dueCount = sch.filter(function(v){ return v.status!=='given' && v.status!=='upcoming'; }).length;
+  var overdue = sch.filter(function(v){ return v.status==='overdue'; }).length;
+
+  var days = bs.length ? Math.max.apply(null, bs.map(function(b){ return ageDays(b); })) : 0;
+
+  return {
+    ids:ids, batches:bs, chicks:chicks, dead:dead, live:live, mortalityPct:mortalityPct,
+    chickCost:chickCost, feedCost:feedCost, feedKg:feedKg, vacCost:vacCost, medCost:medCost,
+    otherCost:otherCost, total:total, perBird:perBird, perPlaced:perPlaced, lostValue:lostValue,
+    feedPerBird:feedPerBird, costPerKg:costPerKg,
+    eggTotal:eggTotal, eggSold:eggSold, eggRevenue:eggRevenue, otherIncome:otherIncome,
+    income:income, profit:profit, avgLay:avgLay, todayEggs:todayEggs, firstEggDate:firstEggDate,
+    eggDays:eggDays, costPerEgg:costPerEgg, feedPerEgg:feedPerEgg, avgEggPrice:avgEggPrice,
+    breakEvenEggs:breakEvenEggs, trays:trays, causes:causeRows, vacCount:vacTotal,
+    dueCount:dueCount, overdue:overdue, ageDays:days, lastEgg:lastEgg,
+    feedBags: (+S.settings.bagKg) ? feedKg/(+S.settings.bagKg) : 0
+  };
+}
+
+/* ---------------- alerts ---------------- */
+function alertsFor(b){
+  var out = [];
+  if(!b) return out;
+  var st = computeStats(b.id);
+  var days = ageDays(b);
+
+  var sch = scheduleFor(b);
+  var over = sch.filter(function(v){ return v.status==='overdue'; });
+  if(over.length){
+    out.push({level:'bad', ic:'\u{1F489}', t:plural(over.length,'vaccination')+' overdue',
+      s: over.slice(0,2).map(function(v){ return v.name+' ('+diffDays(v.due,todayISO())+'d late)'; }).join(', ')+'. Open Health to record it.'});
+  }
+  var due = sch.filter(function(v){ return v.status==='due'; });
+  if(due.length){
+    out.push({level:'warn', ic:'\u{1F489}', t:'Vaccine due this week',
+      s: due[0].name+' — due '+fmtShort(due[0].due)+'.'});
+  }
+
+  var d3 = S.deaths.filter(function(d){ return d.batchId===b.id && diffDays(d.date, todayISO())<=3 && diffDays(d.date, todayISO())>=0; });
+  var recent = sum(d3, function(d){ return +d.count||0; });
+  if(recent > 0 && st.live>0){
+    var rate = recent / Math.max(1,st.live) * 100;
+    if(rate >= 0.5 || recent >= 6){
+      out.push({level:'bad', ic:'\u26A0\uFE0F', t:'Deaths are rising',
+        s: recent+' birds lost in the last 3 days ('+round(rate,1)+'% of the flock). Check water, heat and isolation.'});
+    }
+  }
+
+  var wd = S.meds.filter(function(m){ return m.batchId===b.id && +m.withdrawal>0 && diffDays(m.date, todayISO()) <= +m.withdrawal && diffDays(m.date,todayISO())>=0; });
+  if(wd.length){
+    var m = wd[0];
+    var until = addDays(m.date, +m.withdrawal);
+    out.push({level:'warn', ic:'\u{1F6AB}', t:'Do not sell eggs yet',
+      s: m.product+' was given on '+fmtShort(m.date)+'. Withdrawal ends '+fmtDate(until)+'.'});
+  }
+
+  if(days < polWeeks(b)*7){
+    var left = polWeeks(b)*7 - days;
+    if(left <= 14) out.push({level:'info', ic:'\u{1F423}', t:'Point of lay is close',
+      s: left+' days to go. Move to layers mash and prepare nest boxes.'});
+  }
+  if(!storageOK) out.push({level:'warn', ic:'\u{1F4BE}', t:'Storage blocked', s:'Data may not be saved. Open the app over https, not as a local file.'});
+  return out;
+}
+
+/* ---------------- svg / charts ---------------- */
+var PALETTE = ['#166534','#b45309','#1d4ed8','#7c3aed','#be123c','#0f766e','#a16207','#475569'];
+function donutSVG(items){
+  var total = sum(items, function(i){ return i.value; });
+  if(!total) return '<div class="empty">No costs recorded yet</div>';
+  var r=40, c=2*Math.PI*r, off=0, segs='';
+  items.forEach(function(it,i){
+    if(it.value<=0) return;
+    var len = it.value/total*c;
+    segs += '<circle r="'+r+'" cx="50" cy="50" fill="none" stroke="'+PALETTE[i%PALETTE.length]+'" stroke-width="14" '+
+      'stroke-dasharray="'+len.toFixed(2)+' '+c.toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 50 50)"/>';
+    off += len;
+  });
+  return '<div class="donut-wrap"><svg class="donut" viewBox="0 0 100 100">'+segs+
+    '<text x="50" y="48" text-anchor="middle" font-size="11" fill="#5b6b62">Total</text>'+
+    '<text x="50" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#12211a">'+Math.round(total).toLocaleString('en-US')+'</text></svg>'+
+    '<div class="legend">'+items.map(function(it,i){
+      return '<div><span class="dot" style="background:'+PALETTE[i%PALETTE.length]+'"></span>'+
+        '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(it.label)+'</span>'+
+        '<b class="mono">'+Math.round(total?it.value/total*100:0)+'%</b></div>';
+    }).join('')+'</div></div>';
+}
+function barRows(items, fmt){
+  var max = Math.max.apply(null, items.map(function(i){ return i.value; }).concat([1]));
+  return '<div class="bars">'+items.map(function(it){
+    return '<div class="brow"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(it.label)+'</span>'+
+      '<span class="tr"><i style="width:'+(it.value/max*100).toFixed(1)+'%;background:'+(it.color||'#166534')+'"></i></span>'+
+      '<span class="vl">'+(fmt?fmt(it.value):it.value)+'</span></div>';
+  }).join('')+'</div>';
+}
+function weekBars(deaths, weeks){
+  var buckets = [];
+  for(var i=weeks-1;i>=0;i--){
+    var end = addDays(todayISO(), -i*7), start = addDays(end, -6);
+    var n = sum(deaths.filter(function(d){ return d.date>=start && d.date<=end; }), function(d){ return +d.count||0; });
+    buckets.push({start:start, value:n});
+  }
+  var max = Math.max.apply(null, buckets.map(function(b){ return b.value; }).concat([1]));
+  return '<div class="dbarrow">'+buckets.map(function(b){
+    var h = Math.max(2, (b.value/max)*60);
+    return '<div class="dbar'+(b.value? '':'')+'" style="height:'+h+'px" title="'+b.start+': '+b.value+'">'+
+      (b.value?'<span>'+b.value+'</span>':'')+'</div>';
+  }).join('')+'</div><div class="tiny" style="display:flex;justify-content:space-between;margin-top:2px"><span>'+(weeks)+' weeks ago</span><span>this week</span></div>';
+}
+
+/* =====================  VIEWS  ===================== */
+function render(){
+  var v = $('#view');
+  $('#farmName').textContent = S.settings.farmName || 'Layer flock manager';
+  var tab = S.ui.tab || 'home';
+  var html = '';
+  if(tab==='home') html = viewHome();
+  else if(tab==='flock') html = viewFlock();
+  else if(tab==='costs') html = viewCosts();
+  else if(tab==='health') html = viewHealth();
+  else if(tab==='eggs') html = viewEggs();
+  else if(tab==='reports') html = viewReports();
+  else if(tab==='settings') html = viewSettings();
+  v.innerHTML = html;
+  $$('#tabbar button').forEach(function(btn){ btn.classList.toggle('on', btn.dataset.tab===tab); });
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function setTab(t){ S.ui.tab=t; save(); render(); }
+
+function batchBar(){
+  if(!S.batches.length) return '';
+  var opts = S.batches.map(function(b){
+    return '<option value="'+b.id+'"'+(b.id===S.activeId?' selected':'')+'>'+esc(b.name)+' · '+esc(b.breed||'')+'</option>';
+  }).join('');
+  return '<div class="batchbar"><select data-act="sel:batch">'+opts+'</select>'+
+    '<button class="add" data-act="add:batch" aria-label="New batch">+</button></div>';
+}
+function stat(k,v,s){ return '<div class="stat"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+esc(s)+'</div>':'')+'</div>'; }
+
+/* ---------------- HOME ---------------- */
+function onboarding(){
+  return '<div class="card">'+
+    '<h2>Welcome to KukuTrack</h2>'+
+    '<p class="small" style="margin:8px 0 14px">Track your layers from day-old chicks to point of lay and beyond — birds, deaths, feed, vaccines, costs and eggs. Everything stays on this phone and works offline.</p>'+
+    '<button class="btn primary block" data-act="add:batch">Start my first batch</button>'+
+  '</div>'+
+  '<div class="card"><div class="card-h"><h3>How it works</h3></div>'+
+    '<div class="mil" style="margin-top:2px">'+
+      '<div class="m done"><b>1. Create the batch</b><div class="d">Date the chicks arrived, how many, what you paid.</div></div>'+
+      '<div class="m done"><b>2. Record things as they happen</b><div class="d">Deaths, feed, vaccines, medicine, other expenses, eggs.</div></div>'+
+      '<div class="m done"><b>3. Read the numbers</b><div class="d">Live birds, mortality, cost per bird, feed used, profit.</div></div>'+
+    '</div>'+
+  '</div>'+
+  '<div class="card"><div class="card-h"><h3>Keep your data safe</h3></div>'+
+    '<p class="small" style="margin:0 0 10px">Your records live in this phone. Every so often, export a backup and send it to yourself on WhatsApp or Drive.</p>'+
+    '<button class="btn ghost block" data-act="backup:export">Export backup (JSON)</button>'+
+    '<button class="btn ghost block" style="margin-top:8px" data-act="backup:import">Restore from backup</button>'+
+  '</div>';
+}
+function viewHome(){
+  if(!S.batches.length) return onboarding();
+  var b = activeBatch();
+  if(!b) return onboarding();
+  var st = computeStats(b.id);
+  var days = ageDays(b);
+  var stage = stageOf(b);
+  var pol = polWeeks(b);
+  var toLay = pol*7 - days;
+  var pct = clamp(days/(pol*7)*100, 0, 100);
+  var hero, foot;
+  if(st.firstEggDate){
+    hero = '<div class="age">Day '+days+' · '+ageLabel(days)+' · '+esc(stage.name)+' · laying</div>';
+    foot = 'First egg '+fmtDate(st.firstEggDate)+' · '+st.eggTotal.toLocaleString('en-US')+' eggs so far · '+round(st.avgLay,1)+'% average lay';
+  } else {
+    hero = '<div class="age">Day '+days+' · '+ageLabel(days)+' · '+esc(stage.name)+'</div>';
+    foot = toLay>0 ? 'Point of lay in '+plural(toLay,'day')+' · '+fmtDate(polDate(b))
+                   : 'Point of lay was '+plural(-toLay,'day')+' ago — watch for the first egg';
+  }
+  var al = alertsFor(b);
+  var next = nextVaccines(b, 3);
+
+  var html = batchBar() +
+    '<div class="hero">'+
+      '<div class="num">'+st.live.toLocaleString('en-US')+'<small>live birds</small></div>'+
+      '<div class="age" style="margin-top:6px">'+esc(b.name)+'</div>'+
+      hero+
+      '<div class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
+      '<div class="foot">'+esc(foot)+'</div>'+
+    '</div>'+
+    '<div class="quick">'+
+      '<button data-act="add:death"><span class="ic">\u2620\uFE0F</span>Record death</button>'+
+      '<button data-act="add:feed"><span class="ic">\u{1F33E}</span>Add feed</button>'+
+      '<button data-act="tab:health"><span class="ic">\u{1F489}</span>Vaccine</button>'+
+      '<button data-act="add:med"><span class="ic">\u{1F48A}</span>Medicine</button>'+
+      '<button data-act="add:expense"><span class="ic">\u{1F9FE}</span>Expense</button>'+
+      '<button data-act="add:egg"><span class="ic">\u{1F95A}</span>Eggs</button>'+
+    '</div>';
+
+  if(al.length){
+    html += al.map(function(a){
+      return '<div class="alert '+a.level+'"><span class="ic">'+a.ic+'</span><div><div class="t">'+esc(a.t)+'</div><div>'+esc(a.s)+'</div></div></div>';
+    }).join('');
+  }
+
+  html += '<div class="grid g3" style="margin-bottom:12px">'+
+    stat('Total spent', money(st.total), 'chick '+money(st.chickCost))+
+    stat('Cost / live bird', money(st.perBird))+
+    stat('Mortality', round(st.mortalityPct,1)+'%', st.dead+' lost')+
+  '</div>';
+
+  if(next.length){
+    html += '<div class="card"><div class="card-h"><h3>Next vaccinations</h3><button class="btn sm ghost" data-act="tab:health">All</button></div>'+
+      '<ul class="list">'+next.map(function(v){
+        var chip = v.status==='overdue' ? '<span class="chip bad">Overdue</span>' : v.status==='due' ? '<span class="chip warn">Due</span>' : '';
+        return '<li><div class="li-main"><div class="li-t">'+esc(v.name)+' '+chip+'</div>'+
+          '<div class="li-s">Day '+v.age+' · due '+fmtShort(v.due)+' · '+esc(v.route)+'</div></div>'+
+          '<button class="btn sm primary" data-act="give:'+esc(v.slot)+'">Record</button></li>';
+      }).join('')+'</ul></div>';
+  }
+
+  var recent = recentActivity(b.id, 6);
+  html += '<div class="card"><div class="card-h"><h3>Recent activity</h3></div>'+
+    (recent.length ? '<ul class="list">'+recent.map(function(r){
+      return '<li><div class="li-main"><div class="li-t">'+esc(r.title)+'</div><div class="li-s">'+fmtShort(r.date)+' · '+esc(r.sub||'')+'</div></div>'+
+        (r.amount!=null?'<div class="li-r">'+money(r.amount)+'</div>':'')+'</li>';
+    }).join('')+'</ul>' : '<div class="empty">Nothing recorded yet. Use the buttons above.</div>')+
+  '</div>';
+
+  if(S.batches.length>1){
+    var all = computeStats(null);
+    html += '<div class="card"><div class="card-h"><h3>All flocks</h3><button class="btn sm ghost" data-act="report:all">Report</button></div>'+
+      '<div class="grid g3">'+stat('Live birds', all.live.toLocaleString('en-US'))+stat('Total spent', money(all.total))+stat('Profit', money(all.profit))+'</div>'+
+    '</div>';
+  }
+  return html;
+}
+function recentActivity(bid, n){
+  var out = [];
+  rowsFor('deaths',bid).forEach(function(d){ out.push({date:d.date, title:plural(+d.count||0,'death')+' · '+(d.cause||''), sub:d.notes||''}); });
+  rowsFor('feeds',bid).forEach(function(f){ out.push({date:f.date, title:'Feed · '+f.feedType, sub:kg(f.kg)+' kg', amount:f.cost}); });
+  rowsFor('vaccines',bid).forEach(function(v){ out.push({date:v.date, title:'Vaccine · '+v.name, amount:v.cost}); });
+  rowsFor('meds',bid).forEach(function(m){ out.push({date:m.date, title:'Medicine · '+m.product, amount:m.cost}); });
+  rowsFor('expenses',bid).forEach(function(e){ out.push({date:e.date, title:'Expense · '+e.cat, amount:e.amount}); });
+  rowsFor('eggs',bid).forEach(function(e){ out.push({date:e.date, title:'Eggs collected', sub:(+e.collected||0)+' eggs', amount:e.sold? (+e.sold*+e.pricePerEgg||0) : null}); });
+  out.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
+  return out.slice(0,n);
+}
+
+/* ---------------- FLOCK ---------------- */
+function viewFlock(){
+  if(!S.batches.length) return onboarding();
+  var b = activeBatch();
+  if(!b) return onboarding();
+  var st = computeStats(b.id);
+  var days = ageDays(b);
+  var stage = stageOf(b);
+  var deaths = rowsFor('deaths', b.id).slice().sort(function(a,c){ return a.date<c.date?1:a.date>c.date?-1:0; });
+
+  var html = batchBar();
+  html += '<div class="card"><div class="card-h"><h3>'+esc(b.name)+'</h3>'+
+      '<button class="btn sm ghost" data-act="edit:batch:'+b.id+'">Edit</button></div>'+
+    '<div class="grid g3">'+
+      stat('Bought', (b.chicksBought||0).toLocaleString('en-US'))+
+      stat('Live now', st.live.toLocaleString('en-US'))+
+      stat('Died', st.dead.toLocaleString('en-US'), round(st.mortalityPct,1)+'%')+
+    '</div>'+
+    '<div class="row" style="margin-top:10px"><span class="l">Breed</span><span class="r">'+esc(b.breed||'—')+'</span></div>'+
+    '<div class="row"><span class="l">Hatched / arrived</span><span class="r">'+fmtDate(b.hatchDate)+'</span></div>'+
+    '<div class="row"><span class="l">Age</span><span class="r">'+days+' days · '+ageLabel(days)+'</span></div>'+
+    '<div class="row"><span class="l">Stage</span><span class="r">'+esc(stage.name)+'</span></div>'+
+    '<div class="row"><span class="l">Point of lay</span><span class="r">'+fmtDate(polDate(b))+'</span></div>'+
+    '<div class="row"><span class="l">Chick cost</span><span class="r">'+money(st.chickCost)+'</span></div>'+
+    '<div class="row"><span class="l">Cost per bird placed</span><span class="r">'+money(st.perPlaced)+'</span></div>'+
+    '<div class="row"><span class="l">Value lost to deaths</span><span class="r">'+money(st.lostValue)+'</span></div>'+
+  '</div>';
+
+  html += '<div class="quick" style="grid-template-columns:1fr 1fr">'+
+    '<button data-act="add:death"><span class="ic">\u2620\uFE0F</span>Record a death</button>'+
+    '<button data-act="add:batch"><span class="ic">\u{1F423}</span>New batch</button>'+
+  '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>Timeline</h3></div><div class="mil">'+
+    milestones(b).map(function(m){
+      var past = diffDays(m.d, todayISO()) >= 0;
+      var near = Math.abs(diffDays(m.d, todayISO())) <= 3;
+      return '<div class="m '+(near?'now':(past?'done':''))+'"><b>'+esc(m.t)+'</b>'+
+        '<div class="d">'+fmtDate(m.d)+(m.note?' · '+esc(m.note):'')+'</div></div>';
+    }).join('')+'</div></div>';
+
+  if(st.dead>0){
+    html += '<div class="card"><div class="card-h"><h3>Why birds died</h3></div>'+
+      barRows(st.causes, function(v){ return v; })+'</div>';
+    var deaths12 = deaths.filter(function(d){ return diffDays(d.date, todayISO()) <= 84; });
+    html += '<div class="card"><div class="card-h"><h3>Deaths, last 12 weeks</h3></div>'+weekBars(deaths12, 12)+'</div>';
+  }
+
+  html += '<div class="card flush"><div class="card-h" style="padding:14px 14px 0"><h3>Death register</h3></div>'+
+    (deaths.length ? '<ul class="list">'+deaths.map(function(d){
+      var age = diffDays(b.hatchDate, d.date)+1;
+      return '<li><div class="li-main"><div class="li-t">'+(+d.count===1?'1 bird':d.count+' birds')+
+          ' <span class="chip">'+(d.cause||'Unknown')+'</span></div>'+
+          '<div class="li-s">'+fmtDate(d.date)+' · day '+age+(d.notes?' · '+esc(d.notes):'')+'</div></div>'+
+          '<button class="btn sm ghost" data-act="del:deaths:'+d.id+'" aria-label="Delete">\u2715</button></li>';
+    }).join('')+'</ul>' : '<div class="empty">No deaths recorded. Tap “Record a death” as soon as you find one.</div>')+
+  '</div>';
+  return html;
+}
+
+/* ---------------- COSTS ---------------- */
+function viewCosts(){
+  if(!S.batches.length) return onboarding();
+  var b = activeBatch();
+  if(!b) return onboarding();
+  var st = computeStats(b.id);
+  var tab = S.ui.costTab || 'feed';
+
+  var html = batchBar();
+  html += '<div class="card"><div class="card-h"><h3>Spent on '+esc(b.name)+'</h3></div>'+
+    '<div class="row total"><span class="l">Total expenditure</span><span class="r">'+money(st.total)+'</span></div>'+
+    '<div class="row"><span class="l">Chicks</span><span class="r">'+money(st.chickCost)+'</span></div>'+
+    '<div class="row"><span class="l">Feeds</span><span class="r">'+money(st.feedCost)+'</span></div>'+
+    '<div class="row"><span class="l">Vaccines</span><span class="r">'+money(st.vacCost)+'</span></div>'+
+    '<div class="row"><span class="l">Medication</span><span class="r">'+money(st.medCost)+'</span></div>'+
+    '<div class="row"><span class="l">Other</span><span class="r">'+money(st.otherCost)+'</span></div>'+
+    '<div class="row"><span class="l">Per live bird</span><span class="r">'+money(st.perBird)+'</span></div>'+
+  '</div>';
+
+  html += '<div class="seg">'+
+    ['feed|Feed','vac|Vaccines','med|Medication','other|Other'].map(function(x){
+      var k=x.split('|')[0], l=x.split('|')[1];
+      return '<button data-act="costtab:'+k+'" class="'+(tab===k?'on':'')+'">'+l+'</button>';
+    }).join('')+'</div>';
+
+  if(tab==='feed'){
+    html += '<div class="grid g2" style="margin-bottom:12px">'+
+      stat('Feed cost', money(st.feedCost))+
+      stat('Feed used', kg(st.feedKg)+' kg', round(st.feedBags,1)+' bags')+
+      stat('Cost per kg', st.costPerKg?money2(st.costPerKg):'—')+
+      stat('Per bird', kg(st.feedPerBird)+' kg')+
+    '</div>';
+    html += '<button class="btn primary block" data-act="add:feed" style="margin-bottom:12px">+ Add feed purchase</button>';
+    html += listHTML('feeds', b.id, function(f){
+      return {title:f.feedType, sub:fmtDate(f.date)+' · '+kg(f.kg)+' kg'+(f.bags? ' ('+round(f.bags,2)+' bags)':''), right:money(f.cost)};
+    }, 'No feed recorded yet.');
+  }
+  if(tab==='vac'){
+    var vs = rowsFor('vaccines', b.id).slice().sort(byDateAsc);
+    html += '<div class="grid g2" style="margin-bottom:12px">'+
+      stat('Vaccine cost', money(st.vacCost))+
+      stat('Doses recorded', st.vacCount)+
+    '</div>';
+    html += '<button class="btn primary block" data-act="tab:health" style="margin-bottom:12px">Go to vaccination schedule</button>';
+    html += listHTML('vaccines', b.id, function(v){
+      return {title:v.name, sub:fmtDate(v.date)+' · day '+(v.age||'—')+' · '+esc(v.route||''), right:money(v.cost)};
+    }, 'No vaccines recorded yet.');
+  }
+  if(tab==='med'){
+    html += '<div class="grid g2" style="margin-bottom:12px">'+
+      stat('Medication cost', money(st.medCost))+
+      stat('Entries', rowsFor('meds',b.id).length)+
+    '</div>';
+    html += '<button class="btn primary block" data-act="add:med" style="margin-bottom:12px">+ Add medicine</button>';
+    html += listHTML('meds', b.id, function(m){
+      return {title:m.product, sub:fmtDate(m.date)+' · '+m.cat+(m.withdrawal? ' · withdrawal '+m.withdrawal+'d':''), right:money(m.cost)};
+    }, 'No medication recorded yet.');
+  }
+  if(tab==='other'){
+    html += '<div class="grid g2" style="margin-bottom:12px">'+
+      stat('Other costs', money(st.otherCost))+
+      stat('Entries', rowsFor('expenses',b.id).length)+
+    '</div>';
+    html += '<button class="btn primary block" data-act="add:expense" style="margin-bottom:12px">+ Add expense</button>';
+    html += listHTML('expenses', b.id, function(e){
+      return {title:e.cat, sub:fmtDate(e.date)+(e.notes?' · '+esc(e.notes):''), right:money(e.amount)};
+    }, 'No other expenses recorded yet.');
+  }
+  return html;
+}
+function listHTML(kind, bid, mapper, emptyText){
+  var rows = rowsFor(kind, bid).slice().sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
+  if(!rows.length) return '<div class="card"><div class="empty">'+esc(emptyText)+'</div></div>';
+  return '<div class="card flush"><ul class="list">'+rows.map(function(r){
+    var m = mapper(r);
+    return '<li><div class="li-main"><div class="li-t">'+esc(m.title)+'</div><div class="li-s">'+m.sub+'</div></div>'+
+      '<div class="li-r">'+m.right+'</div>'+
+      '<button class="btn sm ghost" data-act="del:'+kind+':'+r.id+'" aria-label="Delete">\u2715</button></li>';
+  }).join('')+'</ul></div>';
+}
+
+/* ---------------- HEALTH ---------------- */
+function viewHealth(){
+  if(!S.batches.length) return onboarding();
+  var b = activeBatch();
+  if(!b) return onboarding();
+  var st = computeStats(b.id);
+  var sch = scheduleFor(b);
+  var f = S.ui.vacFilter || 'pending';
+  var shown = sch.filter(function(v){
+    if(f==='given') return v.status==='given';
+    if(f==='pending') return v.status!=='given';
+    return true;
+  });
+  var overdue = sch.filter(function(v){ return v.status==='overdue'; }).length;
+  var dueNow = sch.filter(function(v){ return v.status==='due'; }).length;
+  var given = sch.filter(function(v){ return v.status==='given'; }).length;
+  var pct = sch.filter(function(v){ return v.age <= ageDays(b); }).length;
+  var donePct = pct ? Math.round(given/Math.max(1,pct)*100) : 0;
+
+  var html = batchBar();
+  html += '<div class="grid g3" style="margin-bottom:12px">'+
+    stat('Overdue', overdue, overdue? 'act now':'none')+
+    stat('Due this week', dueNow)+
+    stat('Given', given+' / '+pct, donePct+'%')+
+  '</div>';
+
+  var al = alertsFor(b);
+  if(al.length) html += al.map(function(a){
+    return '<div class="alert '+a.level+'"><span class="ic">'+a.ic+'</span><div><div class="t">'+esc(a.t)+'</div><div>'+esc(a.s)+'</div></div></div>';
+  }).join('');
+
+  html += '<div class="card"><div class="card-h"><h3>Vaccination programme</h3></div>'+
+    '<div class="seg" style="margin-bottom:10px">'+
+      ['pending|To do','given|Given','all|All'].map(function(x){
+        var k=x.split('|')[0], l=x.split('|')[1];
+        return '<button data-act="vacfilter:'+k+'" class="'+(f===k?'on':'')+'">'+l+'</button>';
+      }).join('')+'</div>';
+  if(!shown.length){
+    html += '<div class="empty">'+(f==='given'?'No vaccinations recorded yet.':'Nothing pending — well done.')+'</div>';
+  } else {
+    html += '<ul class="list">'+shown.map(function(v){
+      var chip = v.status==='given' ? '<span class="chip ok">Given '+fmtShort(v.given.date)+'</span>' :
+        v.status==='overdue' ? '<span class="chip bad">Overdue '+(-diffDays(v.due,todayISO()))+'d</span>' :
+        v.status==='due' ? '<span class="chip warn">Due</span>' : '<span class="chip">Upcoming</span>';
+      var right = v.given
+        ? '<button class="btn sm ghost" data-act="del:vaccines:'+v.given.id+'">Undo</button>'
+        : '<button class="btn sm primary" data-act="give:'+esc(v.slot)+'">Record</button>';
+      return '<li><div class="li-main"><div class="li-t">'+esc(v.name)+' '+chip+'</div>'+
+        '<div class="li-s">Day '+v.age+' · '+fmtShort(v.due)+' · '+esc(v.route||'')+'</div>'+
+        (v.given && +v.given.cost ? '<div class="li-s">Cost '+money(v.given.cost)+'</div>' : '')+
+        '</div>'+right+'</li>';
+    }).join('')+'</ul>';
+  }
+  html += '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>Medication & treatment</h3>'+
+    '<button class="btn sm primary" data-act="add:med">+ Add</button></div>'+
+    listInner('meds', b.id, function(m){
+      return {title:m.product, sub:fmtDate(m.date)+' · '+m.cat+(m.withdrawal? ' · don\'t sell eggs for '+m.withdrawal+'d':''), right:money(m.cost)};
+    }, 'Nothing recorded. Add antibiotics, vitamins, dewormers here.')+
+  '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>Care guide</h3></div>'+
+    '<div class="mil">'+
+      guideRow('Brooder 0-4 wks', '32-35°C in week 1, drop 2-3°C each week. Water at room temperature, 24h light first 3 days.')+
+      guideRow('Space', 'Chicks 10-12 birds/m², growers 6-8, layers 5-6. Feeders 5cm/bird, drinkers 2cm/bird.')+
+      guideRow('Water', 'Clean water always. Add glucose + electrolytes after transport and after vaccination.')+
+      guideRow('Vaccines', 'Vaccinate early morning or evening. Use clean water, no chlorine, and thirst birds 1-2 hours before water vaccination.')+
+      guideRow('Coccidiosis', 'Watch for bloody droppings weeks 3-6. Treat with amprolium per vet advice.')+
+      guideRow('Point of lay', 'Switch to layers mash at 16-18 wks, add oyster shell/limestone, provide 1 nest box per 5 hens.')+
+    '</div></div>';
+  return html;
+}
+function guideRow(t,d){
+  return '<div class="m"><b>'+esc(t)+'</b><div class="d">'+esc(d)+'</div></div>';
+}
+function listInner(kind, bid, mapper, emptyText){
+  var rows = rowsFor(kind, bid).slice().sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
+  if(!rows.length) return '<div class="empty">'+esc(emptyText)+'</div>';
+  return '<ul class="list">'+rows.map(function(r){
+    var m = mapper(r);
+    return '<li><div class="li-main"><div class="li-t">'+esc(m.title)+'</div><div class="li-s">'+m.sub+'</div></div>'+
+      '<div class="li-r">'+m.right+'</div>'+
+      '<button class="btn sm ghost" data-act="del:'+kind+':'+r.id+'">\u2715</button></li>';
+  }).join('')+'</ul>';
+}
+
+/* ---------------- EGGS ---------------- */
+function viewEggs(){
+  if(!S.batches.length) return onboarding();
+  var b = activeBatch();
+  if(!b) return onboarding();
+  var st = computeStats(b.id);
+  var today = todayISO();
+  var t = S.eggs.filter(function(e){ return e.batchId===b.id && e.date===today; });
+  var tEggs = sum(t, function(e){ return +e.collected||0; });
+  var tSold = sum(t, function(e){ return +e.sold||0; });
+  var tRev = sum(t, function(e){ return (+e.sold||0)*(+e.pricePerEgg||0); });
+  var layPct = st.live ? (tEggs/st.live*100) : 0;
+
+  var html = batchBar();
+  html += '<div class="hero"><div class="num">'+tEggs+'<small>eggs today</small></div>'+
+    '<div class="age">'+round(layPct,1)+'% lay · '+round(tEggs/(+S.settings.traySize||30),2)+' trays</div>'+
+    '<div class="foot">'+st.live+' live hens · '+(st.firstEggDate? 'laying since '+fmtDate(st.firstEggDate) : 'no eggs recorded yet')+'</div></div>';
+
+  html += '<div class="quick" style="grid-template-columns:1fr 1fr">'+
+    '<button data-act="add:egg"><span class="ic">\u{1F95A}</span>Add eggs</button>'+
+    '<button data-act="add:income"><span class="ic">\u{1F4B5}</span>Other income</button>'+
+  '</div>';
+
+  html += '<div class="grid g2" style="margin-bottom:12px">'+
+    stat('Eggs collected', st.eggTotal.toLocaleString('en-US'), round(st.trays,0)+' trays')+
+    stat('Average lay', round(st.avgLay,1)+'%', st.eggDays+' days')+
+    stat('Egg income', money(st.eggRevenue), st.eggSold+' sold')+
+    stat('Cost per egg', st.eggTotal? money2(st.costPerEgg) : '—')+
+    stat('Profit so far', money(st.profit), st.profit<0? 'still recovering cost':'')+
+    stat('Break-even', st.breakEvenEggs? st.breakEvenEggs.toLocaleString('en-US')+' eggs':'—')+
+  '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>Production & profit</h3></div>'+
+    '<div class="row"><span class="l">Egg revenue</span><span class="r">'+money(st.eggRevenue)+'</span></div>'+
+    '<div class="row"><span class="l">Other income</span><span class="r">'+money(st.otherIncome)+'</span></div>'+
+    '<div class="row"><span class="l">Total income</span><span class="r">'+money(st.income)+'</span></div>'+
+    '<div class="row"><span class="l">Total expenditure</span><span class="r">-'+money(st.total)+'</span></div>'+
+    '<div class="row total"><span class="l">Profit</span><span class="r" style="color:'+(st.profit>=0?'#166534':'#b91c1c')+'">'+money(st.profit)+'</span></div>'+
+  '</div>';
+
+  var rows = rowsFor('eggs', b.id).slice().sort(function(a,c){ return a.date<c.date?1:a.date>c.date?-1:0; }).slice(0,60);
+  html += '<div class="card flush"><div class="card-h" style="padding:14px 14px 0"><h3>Egg log</h3></div>'+
+    (rows.length ? '<ul class="list">'+rows.map(function(e){
+      var pct = st.live? (+e.collected||0)/st.live*100 : 0;
+      return '<li><div class="li-main"><div class="li-t">'+(+e.collected||0)+' eggs <span class="chip">'+round(pct,1)+'%</span></div>'+
+        '<div class="li-s">'+fmtDate(e.date)+(e.sold?' · sold '+e.sold+' for '+money(+e.sold*+e.pricePerEgg):'')+(e.broken?' · '+e.broken+' broken':'')+'</div></div>'+
+        '<button class="btn sm ghost" data-act="del:eggs:'+e.id+'">\u2715</button></li>';
+    }).join('')+'</ul>' : '<div class="empty">No eggs recorded yet.</div>')+
+  '</div>';
+  return html;
+}
+
+/* ---------------- REPORTS ---------------- */
+function viewReports(){
+  if(!S.batches.length) return onboarding();
+  var all = !!S.ui.reportAll;
+  var b = activeBatch();
+  var st = computeStats(all? null : b.id);
+  var title = all ? 'All flocks' : b.name;
+
+  var html = '<div class="seg no-print">'+
+    '<button data-act="report:batch" class="'+(all?'':'on')+'">This flock</button>'+
+    '<button data-act="report:all" class="'+(all?'on':'')+'">All flocks</button>'+
+  '</div>';
+  html += '<div class="card"><div class="card-h"><h2>'+esc(title)+'</h2></div>'+
+    '<div class="small">'+(S.settings.farmName?esc(S.settings.farmName)+' · ':'')+'prepared '+fmtDate(todayISO())+'</div>'+
+    '<div class="grid g3" style="margin-top:12px">'+
+      stat('Total spend', money(st.total))+
+      stat('Live birds', st.live.toLocaleString('en-US'))+
+      stat('Mortality', round(st.mortalityPct,1)+'%')+
+    '</div></div>';
+
+  html += '<div class="card"><div class="card-h"><h3>Where the money went</h3></div>'+
+    donutSVG([
+      {label:'Chicks', value:st.chickCost},
+      {label:'Feeds', value:st.feedCost},
+      {label:'Vaccines', value:st.vacCost},
+      {label:'Medication', value:st.medCost},
+      {label:'Other', value:st.otherCost}
+    ])+
+    '<table class="tbl" style="margin-top:12px"><thead><tr><th>Category</th><th class="n">Amount</th><th class="n">Share</th></tr></thead><tbody>'+
+      [['Chicks',st.chickCost],['Feeds',st.feedCost],['Vaccines',st.vacCost],['Medication',st.medCost],['Other',st.otherCost]].map(function(r){
+        return '<tr><td>'+r[0]+'</td><td class="n">'+money(r[1])+'</td><td class="n">'+(st.total?Math.round(r[1]/st.total*100):0)+'%</td></tr>';
+      }).join('')+
+      '<tr><td><b>Total</b></td><td class="n"><b>'+money(st.total)+'</b></td><td class="n"><b>100%</b></td></tr>'+
+    '</tbody></table></div>';
+
+  html += '<div class="card"><div class="card-h"><h3>Per-bird numbers</h3></div>'+
+    '<div class="row"><span class="l">Chicks placed</span><span class="r">'+st.chicks.toLocaleString('en-US')+'</span></div>'+
+    '<div class="row"><span class="l">Birds alive</span><span class="r">'+st.live.toLocaleString('en-US')+'</span></div>'+
+    '<div class="row"><span class="l">Cost per bird placed</span><span class="r">'+money(st.perPlaced)+'</span></div>'+
+    '<div class="row"><span class="l">Cost per live bird</span><span class="r">'+money(st.perBird)+'</span></div>'+
+    '<div class="row"><span class="l">Value lost to deaths</span><span class="r">'+money(st.lostValue)+'</span></div>'+
+    '<div class="row"><span class="l">Feed used</span><span class="r">'+kg(st.feedKg)+' kg</span></div>'+
+    '<div class="row"><span class="l">Feed per bird</span><span class="r">'+kg(st.feedPerBird)+' kg</span></div>'+
+    '<div class="row"><span class="l">Feed cost per kg</span><span class="r">'+(st.costPerKg?money2(st.costPerKg):'—')+'</span></div>'+
+  '</div>';
+
+  if(st.dead>0){
+    html += '<div class="card"><div class="card-h"><h3>Mortality</h3></div>'+
+      '<div class="row"><span class="l">Birds lost</span><span class="r">'+st.dead+' ('+round(st.mortalityPct,1)+'%)</span></div>'+
+      barRows(st.causes, function(v){ return v+' birds'; })+'</div>';
+  }
+
+  html += '<div class="card"><div class="card-h"><h3>Eggs & profit</h3></div>'+
+    '<div class="row"><span class="l">Eggs collected</span><span class="r">'+st.eggTotal.toLocaleString('en-US')+'</span></div>'+
+    '<div class="row"><span class="l">Trays ('+(+S.settings.traySize||30)+' eggs)</span><span class="r">'+trayText(st.eggTotal)+'</span></div>'+
+    '<div class="row"><span class="l">Average lay</span><span class="r">'+round(st.avgLay,1)+'%</span></div>'+
+    '<div class="row"><span class="l">Egg income</span><span class="r">'+money(st.eggRevenue)+'</span></div>'+
+    '<div class="row"><span class="l">Other income</span><span class="r">'+money(st.otherIncome)+'</span></div>'+
+    '<div class="row"><span class="l">Total expenditure</span><span class="r">'+money(st.total)+'</span></div>'+
+    '<div class="row total"><span class="l">Profit</span><span class="r" style="color:'+(st.profit>=0?'#166534':'#b91c1c')+'">'+money(st.profit)+'</span></div>'+
+  '</div>';
+
+  html += '<div class="card no-print"><div class="card-h"><h3>Export</h3></div>'+
+    '<div class="grid g2">'+
+      '<button class="btn ghost" data-act="csv:summary">Summary CSV</button>'+
+      '<button class="btn ghost" data-act="csv:deaths">Deaths CSV</button>'+
+      '<button class="btn ghost" data-act="csv:feeds">Feeds CSV</button>'+
+      '<button class="btn ghost" data-act="csv:vaccines">Vaccines CSV</button>'+
+      '<button class="btn ghost" data-act="csv:meds">Medicine CSV</button>'+
+      '<button class="btn ghost" data-act="csv:expenses">Expenses CSV</button>'+
+      '<button class="btn ghost" data-act="csv:eggs">Eggs CSV</button>'+
+      '<button class="btn ghost" data-act="backup:export">Full backup</button>'+
+    '</div>'+
+    '<button class="btn primary block" style="margin-top:10px" data-act="print">Print / save as PDF</button>'+
+  '</div>';
+  return html;
+}
+
+/* ---------------- SETTINGS ---------------- */
+function viewSettings(){
+  var s = S.settings;
+  var html = '<div class="card"><div class="card-h"><h3>Farm</h3></div><form class="form" data-form="settings">'+
+    field('text','farmName','Farm name',s.farmName,'e.g. Kuku Farm, Kiambu')+
+    '<div class="f2">'+field('text','currency','Currency',s.currency,'KSh')+field('number','bagKg','Feed bag size (kg)',s.bagKg,'50')+'</div>'+
+    '<div class="f2">'+field('number','polWeeks','Point of lay (weeks)',s.polWeeks,'18 for hybrids, 20-24 for kienyeji')+field('number','traySize','Eggs per tray',s.traySize,'30')+'</div>'+
+    '<button type="submit" class="btn primary block">Save settings</button>'+
+  '</form></div>';
+
+  html += '<div class="card"><div class="card-h"><h3>Vaccination programme</h3>'+
+    '<button class="btn sm ghost" data-act="add:vaccinetpl">+ Add</button></div>'+
+    '<div class="tiny" style="margin-bottom:8px">Ages are in days from hatch. Changes apply to every flock.</div>'+
+    '<ul class="list">'+S.schedule.map(function(t){
+      return '<li><div class="li-main"><div class="li-t">'+esc(t.name)+'</div>'+
+        '<div class="li-s">day '+t.age+(t.repeat?' · repeats every '+t.repeat+'d':'')+' · '+esc(t.route||'')+'</div></div>'+
+        '<span class="chip '+(t.enabled!==false?'ok':'')+'">'+(t.enabled!==false?'on':'off')+'</span>'+
+        '<button class="btn sm ghost" data-act="edit:vaccinetpl:'+esc(t.key)+'">Edit</button></li>';
+    }).join('')+'</ul></div>';
+
+  html += '<div class="card"><div class="card-h"><h3>Data</h3></div>'+
+    '<div class="row"><span class="l">Last backup</span><span class="r">'+(s.lastBackup?fmtDate(s.lastBackup):'never')+'</span></div>'+
+    '<div class="row"><span class="l">Storage</span><span class="r">'+(storageOK?'working':'blocked')+'</span></div>'+
+    '<button class="btn ghost block" style="margin-top:10px" data-act="backup:export">Export backup</button>'+
+    '<button class="btn ghost block" style="margin-top:8px" data-act="backup:import">Restore from backup</button>'+
+    '<button class="btn danger block" style="margin-top:8px" data-act="wipe">Erase all data</button>'+
+  '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>Install on your phone</h3></div>'+
+    '<ol class="small" style="padding-left:18px;margin:0;line-height:1.7">'+
+      '<li>Open this page in Chrome</li>'+
+      '<li>Tap the \u22EE menu (top right)</li>'+
+      '<li>Choose <b>Install app</b> or <b>Add to Home screen</b></li>'+
+    '</ol><p class="tiny" style="margin:8px 0 0">After that it opens offline, with no internet needed.</p>'+
+  '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>About</h3></div>'+
+    '<p class="small" style="margin:0">KukuTrack '+APP_VERSION+' — offline layer-flock manager. Your records are stored only on this phone. Export a backup regularly and keep it somewhere safe.</p></div>';
+  return html;
+}
+function field(type,name,label,value,hint){
+  var v = value==null?'':value;
+  return '<label class="field"><span>'+esc(label)+'</span>'+
+    '<input type="'+type+'" name="'+name+'" value="'+esc(v)+'"'+(type==='number'?' inputmode="decimal" step="any"':'')+'>'+
+    (hint?'<span class="hint">'+esc(hint)+'</span>':'')+'</label>';
+}
+
+/* =====================  SHEETS & FORMS  ===================== */
+function openSheet(title, body){
+  var bg = $('#sheetBg');
+  bg.innerHTML = '<div class="sheet"><div class="sheet-h"><h3>'+esc(title)+'</h3>'+
+    '<button class="sheet-close" data-act="close:sheet" aria-label="Close">\u2715</button></div>'+body+'</div>';
+  bg.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(function(){ var i=bg.querySelector('input,select,textarea'); if(i && window.innerWidth>720) i.focus(); }, 150);
+}
+function closeSheet(){
+  var bg = $('#sheetBg');
+  bg.classList.remove('open');
+  bg.innerHTML = '';
+  document.body.style.overflow = '';
+}
+function fld(o){
+  var v = o.value==null?'':o.value;
+  var id = 'f_'+o.k;
+  var common = 'name="'+o.k+'" id="'+id+'"'+(o.required?' required':'');
+  var input;
+  if(o.type==='select'){
+    input = '<select '+common+'>'+o.options.map(function(op){
+      var val = typeof op==='object'? op.v : op, lab = typeof op==='object'? op.l : op;
+      return '<option value="'+esc(val)+'"'+(String(val)===String(v)?' selected':'')+'>'+esc(lab)+'</option>';
+    }).join('')+'</select>';
+  } else if(o.type==='textarea'){
+    input = '<textarea '+common+'>'+esc(v)+'</textarea>';
+  } else if(o.type==='checkbox'){
+    return '<label class="field" style="flex-direction:row;align-items:center;gap:9px"><input type="checkbox" '+common+
+      (v?' checked':'')+' style="width:22px;height:22px;flex:none"><span style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)">'+esc(o.l)+'</span></label>';
+  } else {
+    input = '<input type="'+o.type+'" '+common+' value="'+esc(v)+'"'+
+      (o.type==='number'?' inputmode="decimal" step="'+(o.step||'any')+'"':'')+
+      (o.min!=null?' min="'+o.min+'"':'')+(o.max!=null?' max="'+o.max+'"':'')+'>';
+  }
+  return '<label class="field"><span>'+esc(o.l)+(o.required?' *':'')+'</span>'+input+
+    (o.hint?'<span class="hint">'+esc(o.hint)+'</span>':'')+'</label>';
+}
+function formHTML(formId, fields, submitLabel, extra){
+  return '<form data-form="'+formId+'" class="form">'+(extra||'')+fields.join('')+
+    '<div class="form-actions"><button type="button" class="btn ghost" data-act="close:sheet">Cancel</button>'+
+    '<button type="submit" class="btn primary">'+esc(submitLabel||'Save')+'</button></div></form>';
+}
+function readForm(form){
+  var out = {};
+  $$('input,select,textarea', form).forEach(function(el){
+    if(!el.name) return;
+    if(el.type==='checkbox') out[el.name] = el.checked;
+    else out[el.name] = el.value;
+  });
+  return out;
+}
+function num(v){ var n=parseFloat(v); return isNaN(n)?0:n; }
+
+var FORMS = {
+  batch: function(data, id){
+    var b = id? batchById(id) : null;
+    var f = [
+      fld({k:'name',l:'Batch name',type:'text',value:b?b.name:'',required:true,hint:'e.g. Batch 1 — March 2026'}),
+      fld({k:'breed',l:'Breed',type:'select',options:BREEDS,value:b?b.breed:'Kenbro'}),
+      fld({k:'hatchDate',l:'Hatch / arrival date',type:'date',value:b?b.hatchDate:todayISO(),required:true,hint:'Day 1 of the chicks'}),
+      fld({k:'chicksBought',l:'Number of chicks',type:'number',value:b?b.chicksBought:100,required:true,min:1}),
+      fld({k:'chickCost',l:'Total paid for chicks ('+S.settings.currency+')',type:'number',value:b?b.chickCost:'',hint:'Leave blank if unknown'}),
+      fld({k:'polWeeks',l:'Point of lay (weeks)',type:'number',value:b?(b.polWeeks||S.settings.polWeeks):S.settings.polWeeks,hint:'Hybrids 18, kienyeji 20-24'}),
+      fld({k:'notes',l:'Notes',type:'textarea',value:b?(b.notes||''):''})
+    ];
+    return formHTML('batch', f, b?'Save changes':'Create batch', b?'<input type="hidden" name="_id" value="'+b.id+'">':'');
+  },
+  death: function(){
+    var f = [
+      fld({k:'date',l:'Date found',type:'date',value:todayISO(),required:true}),
+      fld({k:'count',l:'How many died',type:'number',value:1,required:true,min:1,step:'1'}),
+      fld({k:'cause',l:'Cause',type:'select',options:CAUSES,value:'Unknown'}),
+      fld({k:'notes',l:'Notes',type:'textarea',value:'',hint:'Symptoms, location, anything you noticed'})
+    ];
+    return formHTML('death', f, 'Record death');
+  },
+  feed: function(){
+    var f = [
+      fld({k:'date',l:'Date',type:'date',value:todayISO(),required:true}),
+      fld({k:'feedType',l:'Feed type',type:'select',options:FEED_TYPES,value:'Layers mash'}),
+      '<div class="f2">'+fld({k:'qty',l:'Quantity',type:'number',value:'',required:true,min:0,hint:'bags or kg'})+
+        fld({k:'unit',l:'Unit',type:'select',options:[{v:'bags',l:'Bags'},{v:'kg',l:'Kilograms'}],value:'bags'})+'</div>',
+      fld({k:'price',l:'Price per bag / kg ('+S.settings.currency+')',type:'number',value:'',required:true,min:0}),
+      '<div class="preview" id="feedPreview">Total: —</div>',
+      fld({k:'notes',l:'Notes',type:'textarea',value:''})
+    ];
+    return formHTML('feed', f, 'Add feed');
+  },
+  med: function(){
+    var f = [
+      fld({k:'date',l:'Date given',type:'date',value:todayISO(),required:true}),
+      fld({k:'product',l:'Product name',type:'text',value:'',required:true,hint:'e.g. Amprolium 20%'}),
+      fld({k:'cat',l:'Category',type:'select',options:MED_CATS,value:'Antibiotic'}),
+      '<div class="f2">'+fld({k:'dose',l:'Dose',type:'text',value:'',hint:'e.g. 1g/2L water'})+
+        fld({k:'cost',l:'Cost ('+S.settings.currency+')',type:'number',value:''})+'</div>',
+      fld({k:'withdrawal',l:'Withdrawal period (days)',type:'number',value:'',hint:'Eggs must not be sold during this time'}),
+      fld({k:'notes',l:'Notes',type:'textarea',value:''})
+    ];
+    return formHTML('med', f, 'Save medicine');
+  },
+  expense: function(){
+    var f = [
+      fld({k:'date',l:'Date',type:'date',value:todayISO(),required:true}),
+      fld({k:'cat',l:'Category',type:'select',options:EXPENSE_CATS,value:'Labour'}),
+      fld({k:'amount',l:'Amount ('+S.settings.currency+')',type:'number',value:'',required:true,min:0}),
+      fld({k:'notes',l:'Notes',type:'textarea',value:''})
+    ];
+    return formHTML('expense', f, 'Add expense');
+  },
+  egg: function(){
+    var f = [
+      fld({k:'date',l:'Date',type:'date',value:todayISO(),required:true}),
+      '<div class="f2">'+fld({k:'collected',l:'Eggs collected',type:'number',value:'',required:true,min:0,step:'1'})+
+        fld({k:'broken',l:'Broken / cracked',type:'number',value:'',min:0,step:'1'})+'</div>',
+      '<div class="f2">'+fld({k:'sold',l:'Eggs sold',type:'number',value:'',min:0,step:'1'})+
+        fld({k:'priceUnit',l:'Price is per',type:'select',options:[{v:'egg',l:'Egg'},{v:'tray',l:'Tray'}],value:'tray'})+'</div>',
+      fld({k:'price',l:'Price ('+S.settings.currency+')',type:'number',value:'',min:0}),
+      '<div class="preview" id="eggPreview">Revenue: —</div>'
+    ];
+    return formHTML('egg', f, 'Save eggs');
+  },
+  income: function(){
+    var f = [
+      fld({k:'date',l:'Date',type:'date',value:todayISO(),required:true}),
+      fld({k:'cat',l:'Source',type:'select',options:INCOME_CATS,value:'Spent hens'}),
+      fld({k:'amount',l:'Amount ('+S.settings.currency+')',type:'number',value:'',required:true,min:0}),
+      fld({k:'notes',l:'Notes',type:'text',value:''})
+    ];
+    return formHTML('income', f, 'Add income');
+  },
+  vaccine: function(b, slot){
+    var s = scheduleFor(b).filter(function(v){ return v.slot===slot; })[0];
+    if(!s) return '<div class="empty">Vaccination not found.</div>';
+    var f = [
+      '<div class="note"><b>'+esc(s.name)+'</b><br>Day '+s.age+' · due '+fmtDate(s.due)+' · '+esc(s.route||'')+
+        (s.note?'<br>'+esc(s.note):'')+'</div>',
+      fld({k:'date',l:'Date given',type:'date',value:todayISO(),required:true}),
+      '<div class="f2">'+fld({k:'doses',l:'Doses / birds',type:'number',value:computeStats(b.id).live,min:0,step:'1'})+
+        fld({k:'cost',l:'Cost ('+S.settings.currency+')',type:'number',value:'',min:0})+'</div>',
+      fld({k:'notes',l:'Batch / lot number, reaction',type:'text',value:''})
+    ];
+    return formHTML('vaccine', f, 'Mark as given',
+      '<input type="hidden" name="slot" value="'+esc(s.slot)+'">');
+  },
+  settings: function(){
+    var s = S.settings;
+    var f = [
+      fld({k:'farmName',l:'Farm name',type:'text',value:s.farmName}),
+      '<div class="f2">'+fld({k:'currency',l:'Currency',type:'text',value:s.currency})+
+        fld({k:'bagKg',l:'Feed bag (kg)',type:'number',value:s.bagKg,min:1})+'</div>',
+      '<div class="f2">'+fld({k:'polWeeks',l:'Point of lay (wks)',type:'number',value:s.polWeeks,min:1})+
+        fld({k:'traySize',l:'Eggs per tray',type:'number',value:s.traySize,min:1})+'</div>'
+    ];
+    return formHTML('settings', f, 'Save');
+  },
+  vaccinetpl: function(key){
+    var t = S.schedule.filter(function(x){ return x.key===key; })[0] || {key:uid(),name:'',age:7,route:'',repeat:0,enabled:true};
+    var f = [
+      fld({k:'name',l:'Vaccine name',type:'text',value:t.name,required:true}),
+      '<div class="f2">'+fld({k:'age',l:'Age (days)',type:'number',value:t.age,required:true,min:1,step:'1'})+
+        fld({k:'repeat',l:'Repeat every (days)',type:'number',value:t.repeat||0,min:0,step:'1',hint:'0 = once only'})+'</div>',
+      fld({k:'route',l:'How it is given',type:'text',value:t.route||''}),
+      fld({k:'enabled',l:'Include in schedule',type:'checkbox',value:t.enabled!==false})
+    ];
+    return formHTML('vaccinetpl', f, 'Save', '<input type="hidden" name="key" value="'+esc(t.key)+'">');
+  }
+};
+
+/* =====================  HANDLERS  ===================== */
+function openAdd(kind){
+  var b = activeBatch();
+  if(kind!=='batch' && !b){ toast('Create a batch first'); return; }
+  var titles = {batch:'New batch',death:'Record a death',feed:'Add feed',med:'Add medicine',expense:'Add expense',egg:'Add eggs',income:'Add income'};
+  openSheet(titles[kind]||'Add', FORMS[kind](b && b.id));
+  if(kind==='feed') bindFeedPreview();
+  if(kind==='egg') bindEggPreview();
+}
+function bindFeedPreview(){
+  var f = $('form[data-form="feed"]'); if(!f) return;
+  var upd = function(){
+    var d = readForm(f), q = num(d.qty), p = num(d.price);
+    var kgq = d.unit==='bags' ? q*(+S.settings.bagKg) : q;
+    var el = $('#feedPreview', f);
+    if(el) el.textContent = 'Total: '+money(q*p)+'  ·  '+kg(kgq)+' kg';
+  };
+  $$('input,select', f).forEach(function(el){ el.addEventListener('input', upd); el.addEventListener('change', upd); });
+  upd();
+}
+function bindEggPreview(){
+  var f = $('form[data-form="egg"]'); if(!f) return;
+  var upd = function(){
+    var d = readForm(f), sold = num(d.sold), p = num(d.price);
+    var per = d.priceUnit==='tray' ? p/(+S.settings.traySize||30) : p;
+    var el = $('#eggPreview', f);
+    if(el) el.textContent = 'Revenue: '+money(sold*per)+'  ·  '+money2(per)+' per egg';
+  };
+  $$('input,select', f).forEach(function(el){ el.addEventListener('input', upd); el.addEventListener('change', upd); });
+  upd();
+}
+
+function onSubmit(e){
+  var form = e.target;
+  if(!form || !form.dataset || !form.dataset.form) return;
+  e.preventDefault();
+  var kind = form.dataset.form, d = readForm(form), b = activeBatch();
+  if(kind==='batch'){
+    var editId = d._id;
+    var rec = editId ? batchById(editId) : null;
+    var data = {
+      name: (d.name||'').trim() || 'My flock',
+      breed: d.breed, hatchDate: d.hatchDate || todayISO(),
+      chicksBought: Math.max(0, Math.round(num(d.chicksBought))),
+      chickCost: num(d.chickCost), polWeeks: num(d.polWeeks)||+S.settings.polWeeks,
+      notes: d.notes||''
+    };
+    if(rec){ Object.assign(rec, data); }
+    else {
+      data.id = uid(); data.createdAt = new Date().toISOString();
+      S.batches.push(data); S.activeId = data.id;
+      persistStorage();
+    }
+    save(); closeSheet(); render(); toast(rec?'Batch updated':'Batch created');
+    return;
+  }
+  if(kind==='settings'){
+    S.settings.farmName = d.farmName||'';
+    S.settings.currency = (d.currency||'KSh').trim()||'KSh';
+    S.settings.bagKg = Math.max(1, num(d.bagKg)||50);
+    S.settings.polWeeks = Math.max(1, num(d.polWeeks)||18);
+    S.settings.traySize = Math.max(1, num(d.traySize)||30);
+    save(); closeSheet(); render(); toast('Settings saved');
+    return;
+  }
+  if(kind==='vaccinetpl'){
+    var key = d.key, existing = S.schedule.filter(function(x){ return x.key===key; })[0];
+    var item = {key:key, name:(d.name||'').trim()||'Vaccine', age:Math.max(1,Math.round(num(d.age))),
+      route:d.route||'', repeat:Math.max(0, Math.round(num(d.repeat))||0), enabled: !!d.enabled};
+    if(existing) Object.assign(existing, item); else S.schedule.push(item);
+    S.schedule.sort(function(x,y){ return x.age-y.age; });
+    save(); closeSheet(); render(); toast('Schedule saved');
+    return;
+  }
+  if(kind==='vaccine'){
+    var slot = d.slot;
+    var s = scheduleFor(b).filter(function(v){ return v.slot===slot; })[0];
+    if(!s){ closeSheet(); return; }
+    S.vaccines.push({ id:uid(), batchId:b.id, slot:slot, name:s.name, age:s.age, route:s.route,
+      date: d.date||todayISO(), cost:num(d.cost), doses:num(d.doses), notes:d.notes||'' });
+    save(); closeSheet(); render(); toast('Vaccination recorded');
+    return;
+  }
+  if(kind==='death'){
+    S.deaths.push({ id:uid(), batchId:b.id, date:d.date||todayISO(), count:Math.max(1,Math.round(num(d.count))||1),
+      cause:d.cause||'Unknown', notes:d.notes||'' });
+    save(); closeSheet(); render(); toast('Death recorded');
+    return;
+  }
+  if(kind==='feed'){
+    var q = num(d.qty), unit = d.unit, kgq = unit==='bags' ? q*(+S.settings.bagKg) : q;
+    S.feeds.push({ id:uid(), batchId:b.id, date:d.date||todayISO(), feedType:d.feedType,
+      qty:q, unit:unit, bags: unit==='bags'? q : q/(+S.settings.bagKg||1), kg:kgq,
+      price:num(d.price), cost:q*num(d.price), notes:d.notes||'' });
+    save(); closeSheet(); render(); toast('Feed added');
+    return;
+  }
+  if(kind==='med'){
+    S.meds.push({ id:uid(), batchId:b.id, date:d.date||todayISO(), product:(d.product||'').trim(),
+      cat:d.cat, dose:d.dose||'', cost:num(d.cost), withdrawal:Math.max(0,Math.round(num(d.withdrawal))||0), notes:d.notes||'' });
+    save(); closeSheet(); render(); toast('Medicine saved');
+    return;
+  }
+  if(kind==='expense'){
+    S.expenses.push({ id:uid(), batchId:b.id, date:d.date||todayISO(), cat:d.cat, amount:num(d.amount), notes:d.notes||'' });
+    save(); closeSheet(); render(); toast('Expense added');
+    return;
+  }
+  if(kind==='egg'){
+    var perEgg = d.priceUnit==='tray' ? num(d.price)/(+S.settings.traySize||30) : num(d.price);
+    S.eggs.push({ id:uid(), batchId:b.id, date:d.date||todayISO(), collected:Math.max(0,Math.round(num(d.collected))),
+      broken:Math.max(0,Math.round(num(d.broken))||0), sold:Math.max(0,Math.round(num(d.sold))||0),
+      pricePerEgg:perEgg });
+    save(); closeSheet(); render(); toast('Eggs saved');
+    return;
+  }
+  if(kind==='income'){
+    S.incomes.push({ id:uid(), batchId:b.id, date:d.date||todayISO(), cat:d.cat, amount:num(d.amount), notes:d.notes||'' });
+    save(); closeSheet(); render(); toast('Income added');
+    return;
+  }
+}
+
+function onClick(e){
+  var t = e.target.closest ? e.target.closest('[data-act]') : null;
+  if(!t) return;
+  var act = t.getAttribute('data-act');
+  var p = act.split(':');
+  var kind = p[0];
+
+  if(kind==='tab'){ S.ui.tab = p[1]; save(); render(); return; }
+  if(kind==='close'){ closeSheet(); return; }
+  if(kind==='menu'){ openMenu(); return; }
+  if(kind==='add'){ openAdd(p[1]); return; }
+  if(kind==='costtab'){ S.ui.costTab = p[1]; save(); render(); return; }
+  if(kind==='vacfilter'){ S.ui.vacFilter = p[1]; save(); render(); return; }
+  if(kind==='report'){ closeSheet(); S.ui.reportAll = p[1]==='all'; S.ui.tab='reports'; save(); render(); return; }
+  if(kind==='give'){
+    var b = activeBatch(); if(!b) return;
+    openSheet('Record vaccination', FORMS.vaccine(b, act.slice(5)));
+    return;
+  }
+  if(kind==='edit'){
+    if(p[1]==='batch'){ openSheet('Edit batch', FORMS.batch(null, p[2])); return; }
+    if(p[1]==='vaccinetpl'){ openSheet('Edit vaccine', FORMS.vaccinetpl(act.slice('edit:vaccinetpl:'.length))); return; }
+    return;
+  }
+  if(kind==='del'){
+    var k2 = p[1], id = p.slice(2).join(':');
+    var label = {deaths:'this death record',feeds:'this feed entry',vaccines:'this vaccination',meds:'this medicine',expenses:'this expense',eggs:'this egg entry',incomes:'this income'}[k2]||'this record';
+    if(!confirm('Delete '+label+'?')) return;
+    S[k2] = S[k2].filter(function(r){ return r.id!==id; });
+    save(); if(p[1]==='vaccines'){ closeSheet(); } render(); toast('Deleted');
+    return;
+  }
+  if(kind==='settings'){ closeSheet(); S.ui.tab='settings'; save(); render(); return; }
+  if(kind==='backup'){
+    if(p[1]==='export') exportBackup();
+    if(p[1]==='import') importBackup();
+    return;
+  }
+  if(kind==='csv'){ exportCSV(p[1]); return; }
+  if(kind==='print'){ closeSheet(); setTimeout(function(){ window.print(); }, 60); return; }
+  if(kind==='wipe'){ wipeAll(); return; }
+  if(kind==='install'){ doInstall(); return; }
+  if(kind==='about'){ openSheet('About KukuTrack', aboutHTML()); return; }
+}
+function openMenu(){
+  var items = [
+    ['report','\u{1F4CA}','Reports','Statistics, profit, exports'],
+    ['settings','\u2699\uFE0F','Settings','Farm, schedule, data'],
+    ['backup:export','\u{1F4E4}','Export backup','Save a copy of all records'],
+    ['backup:import','\u{1F4E5}','Restore backup','Load from a backup file'],
+    ['install','\u{1F4F2}','Install app','Add KukuTrack to your home screen'],
+    ['about','\u2139\uFE0F','About','Version and help']
+  ];
+  var html = items.map(function(it){
+    return '<button class="menu-item" data-act="'+it[0]+'"><span class="ic">'+it[1]+'</span>'+
+      '<span style="flex:1">'+it[2]+'<span class="sub">'+it[3]+'</span></span></button>';
+  }).join('');
+  openSheet('Menu', html);
+}
+function aboutHTML(){
+  return '<div class="note" style="margin-bottom:10px">KukuTrack '+APP_VERSION+'</div>'+
+    '<p class="small">An offline layer-flock manager for small poultry farms. Chicks to point of lay: bird counts, deaths, feed, vaccines, medicine, costs, eggs and profit.</p>'+
+    '<p class="small">Your records never leave this phone. Export a backup regularly.</p>'+
+    '<p class="tiny">Works fully offline once installed. Data is stored in this browser — clearing browser data will delete it, so keep backups.</p>';
+}
+
+function onChange(e){
+  var t = e.target;
+  if(t && t.getAttribute && t.getAttribute('data-act')==='sel:batch'){
+    S.activeId = t.value; save(); render();
+  }
+}
+document.addEventListener('click', onClick);
+document.addEventListener('change', onChange);
+document.addEventListener('submit', onSubmit);
+document.addEventListener('click', function(e){
+  var bg = e.target;
+  if(bg && bg.id==='sheetBg') closeSheet();
+});
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeSheet(); });
+
+/* =====================  BACKUP / EXPORT  ===================== */
+function download(name, text, mime){
+  try{
+    var blob = new Blob([text], {type: mime||'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1500);
+    toast('Saved '+name);
+  }catch(e){ toast('Could not save file'); }
+}
+function csvCell(v){
+  var s = String(v==null?'':v);
+  if(/[",\n]/.test(s)) s = '"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+function csvText(rows){ return '\uFEFF'+rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n')+'\r\n'; }
+
+function exportBackup(){
+  S.settings.lastBackup = todayISO();
+  saveNow();
+  var name = 'kukutrack-backup-'+todayISO()+'.json';
+  var text = JSON.stringify(S, null, 1);
+  download(name, text, 'application/json');
+  if(navigator.share){
+    // keep it simple: the download is the primary path
+  }
+  render();
+}
+function importBackup(){
+  var inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = function(){
+    var file = inp.files && inp.files[0];
+    if(!file) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var data = JSON.parse(String(r.result));
+        if(!data || !Array.isArray(data.batches)) throw new Error('bad file');
+        if(!confirm('Replace all data on this phone with the backup?')) return;
+        S = mergeState(baseState(), data);
+        saveNow(); render(); toast('Backup restored');
+      }catch(err){ alert('That file is not a valid KukuTrack backup.'); }
+    };
+    r.readAsText(file);
+  };
+  inp.click();
+}
+function wipeAll(){
+  if(!confirm('Erase ALL records on this phone? This cannot be undone.')) return;
+  if(!confirm('Really erase everything? Export a backup first if unsure.')) return;
+  S = baseState(); saveNow(); render(); toast('All data erased');
+}
+
+var CSV_SETS = {
+  summary: function(){
+    var all = S.ui.reportAll, st = computeStats(all?null:activeBatch().id);
+    return [['KukuTrack summary', all?'All flocks':activeBatch().name],['Prepared', todayISO()],[],
+      ['Category','Amount ('+S.settings.currency+')'],
+      ['Chicks',st.chickCost],['Feeds',st.feedCost],['Vaccines',st.vacCost],['Medication',st.medCost],['Other',st.otherCost],
+      ['TOTAL',st.total],[],
+      ['Chicks placed',st.chicks],['Deaths',st.dead],['Live birds',st.live],['Mortality %',round(st.mortalityPct,2)],
+      ['Cost per live bird',round(st.perBird,2)],['Feed kg',round(st.feedKg,2)],['Eggs',st.eggTotal],
+      ['Egg revenue',round(st.eggRevenue,2)],['Other income',round(st.otherIncome,2)],['Profit',round(st.profit,2)]];
+  },
+  deaths: function(){
+    var b = activeBatch();
+    return [['Date','Count','Cause','Age at death (days)','Notes']].concat(
+      rowsFor('deaths',b.id).sort(byDateAsc).map(function(d){
+        return [d.date,d.count,d.cause,diffDays(b.hatchDate,d.date)+1,d.notes||''];
+      }));
+  },
+  feeds: function(){
+    var b = activeBatch();
+    return [['Date','Feed type','Kg','Bags','Price/unit','Cost','Notes']].concat(
+      rowsFor('feeds',b.id).sort(byDateAsc).map(function(f){
+        return [f.date,f.feedType,round(f.kg,2),round(f.bags,3),f.price,round(f.cost,2),f.notes||''];
+      }));
+  },
+  vaccines: function(){
+    var b = activeBatch();
+    return [['Date','Vaccine','Age (days)','Route','Cost','Notes']].concat(
+      rowsFor('vaccines',b.id).sort(byDateAsc).map(function(v){
+        return [v.date,v.name,v.age,v.route||'',round(v.cost,2),v.notes||''];
+      }));
+  },
+  meds: function(){
+    var b = activeBatch();
+    return [['Date','Product','Category','Dose','Cost','Withdrawal days','Notes']].concat(
+      rowsFor('meds',b.id).sort(byDateAsc).map(function(m){
+        return [m.date,m.product,m.cat,m.dose||'',round(m.cost,2),m.withdrawal||0,m.notes||''];
+      }));
+  },
+  expenses: function(){
+    var b = activeBatch();
+    return [['Date','Category','Amount','Notes']].concat(
+      rowsFor('expenses',b.id).sort(byDateAsc).map(function(e){
+        return [e.date,e.cat,round(e.amount,2),e.notes||''];
+      }));
+  },
+  eggs: function(){
+    var b = activeBatch();
+    return [['Date','Collected','Broken','Sold','Price per egg','Revenue']].concat(
+      rowsFor('eggs',b.id).sort(byDateAsc).map(function(e){
+        return [e.date,e.collected,e.broken||0,e.sold||0,round(e.pricePerEgg,2),round((+e.sold||0)*(+e.pricePerEgg||0),2)];
+      }));
+  }
+};
+function exportCSV(kind){
+  var fn = CSV_SETS[kind];
+  if(!fn) return;
+  var b = activeBatch();
+  if(!b && kind!=='summary'){ toast('No batch selected'); return; }
+  var name = 'kukutrack-'+kind+'-'+(b?b.name.replace(/[^a-z0-9]+/gi,'-'):'all').toLowerCase()+'-'+todayISO()+'.csv';
+  download(name, csvText(fn()), 'text/csv;charset=utf-8');
+}
+
+/* =====================  MISC UI  ===================== */
+var toastTimer=null;
+function toast(msg){
+  var el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+}
+
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+});
+function doInstall(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
+  } else {
+    closeSheet();
+    openSheet('Install KukuTrack', '<div class="note">In Chrome, tap the \u22EE menu at the top right, then choose <b>Install app</b> or <b>Add to Home screen</b>.</div>'+
+      '<p class="small">On Samsung Internet the menu is at the bottom. After installing, KukuTrack opens offline like any other app.</p>');
+  }
+}
+
+/* =====================  BOOT  ===================== */
+function renderReportsIfNeeded(){
+  if(S.ui.tab==='reports') render();
+}
+function boot(){
+  load();
+  if(!S.activeId && S.batches.length) S.activeId = S.batches[0].id;
+  if(S.activeId && !batchById(S.activeId) && S.batches.length) S.activeId = S.batches[0].id;
+  render();
+  window.addEventListener('resize', function(){
+    if(S.ui.tab==='reports') clearTimeout(window.__rr);
+    window.__rr = setTimeout(renderReportsIfNeeded, 200);
+  });
+
+  if('serviceWorker' in navigator && location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1'){
+    try{
+      navigator.serviceWorker.register('./sw.js').then(function(reg){
+        reg.addEventListener('updatefound', function(){
+          var nw = reg.installing;
+          if(!nw) return;
+          nw.addEventListener('statechange', function(){
+            if(nw.state==='installed' && navigator.serviceWorker.controller){
+              toast('Update ready — close and reopen the app');
+            }
+          });
+        });
+      }).catch(function(){});
+    }catch(e){}
+  }
+  window.__kuku = { computeStats:computeStats, ageDays:ageDays, stageOf:stageOf, scheduleFor:scheduleFor,
+    diffDays:diffDays, addDays:addDays, polDate:polDate, weekBars:weekBars, donutSVG:donutSVG,
+    get state(){ return S; }, set state(v){ S=v; }, baseState:baseState, mergeState:mergeState, ageLabel:ageLabel, clamp:clamp };
+}
+boot();
+})();
+
+</script>
+</body>
+</html>

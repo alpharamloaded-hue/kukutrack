@@ -1,0 +1,46 @@
+# KukuTrack — Layer Flock Manager
+
+An offline Android app for managing a layer flock from day-old chicks to point of lay and beyond. No Play Store, no accounts, no internet needed after installation.
+
+**Live site:** https://alpharamloaded-hue.github.io/kukutrack/
+
+## Install on your phone
+
+1. Open the link above in **Chrome** on the phone.
+2. Tap the **⋮** menu → **Install app** (or **Add to Home screen**).
+3. KukuTrack now opens from your home screen, fully offline.
+
+## What it does
+
+- **Flock & mortality** — number of chicks, live count, every death recorded with date, count, cause and notes; mortality % and cause breakdown.
+- **Age tracking** — day/week age, growth stage, point-of-lay countdown, milestones and age at first egg.
+- **Costs** — chicks, feed (bags or kg), vaccines, medication and other expenses, with totals per category, total spend, cost per bird and cost per kg of feed.
+- **Vaccinations** — Kenya / East Africa layer programme pre-loaded (Marek's, Newcastle, Gumboro, Fowl Pox, IB, deworming, killed boosters), due/overdue status and cost per dose. The schedule is editable.
+- **Health** — medication log with withdrawal periods, outbreak alerts when deaths rise, and a brooder/grower care guide.
+- **Eggs & profit** — daily collection, % lay, trays, egg sales, revenue, cost per egg, break-even eggs and profit.
+- **Reports** — charts, category totals, per-bird numbers, CSV exports and a print/PDF summary.
+
+## Your data
+
+All records are stored **on the phone only** (browser storage). Nothing is uploaded.
+
+Export a backup regularly: **⋮ → Export backup**. That writes a `.json` file you can send to yourself on WhatsApp, Drive or email. Restore it with **⋮ → Restore backup**.
+
+> Clearing Chrome's browsing data will delete the app's records. Keep a backup.
+
+## Updating the app
+
+Push a change to `main`; GitHub Pages redeploys automatically. Next time the phone is online, open the app — it refreshes its offline copy. If a new version is cached, bump `CACHE` in `sw.js` so the service worker replaces the old files.
+
+## For developers
+
+| Path | Purpose |
+| --- | --- |
+| `index.html` | The whole app (HTML, CSS, JS inline, no dependencies) |
+| `manifest.webmanifest` | Install metadata |
+| `sw.js` | Offline cache |
+| `icons/` | App icons |
+| `.github/workflows/pages.yml` | Deploy to GitHub Pages |
+
+Local test: `node tools/serve.js` then open `http://localhost:8899/`.
+Checks: `node tools/check.js` (JS syntax) and `node tools/selftest.js` (calculations).

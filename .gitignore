@@ -1,0 +1,7 @@
+# build scaffolding and local dev tools — not part of the published app
+src/
+tools/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
