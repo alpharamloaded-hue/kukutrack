@@ -60,13 +60,35 @@ main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
 .hero .num small{font-size:14px;font-weight:600;opacity:.8;margin-left:6px;letter-spacing:0}
 .hero .age{font-size:15px;font-weight:600;margin-top:4px;opacity:.95}
 .hero .foot{font-size:12px;opacity:.8;margin-top:8px}
-.hero .chev{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;
+.hero .chev,.money .chev{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;
   background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);
   display:grid;place-items:center;font-size:24px;font-weight:700;line-height:1;padding-bottom:3px}
-.hero:active .chev{background:rgba(255,255,255,.34)}
-body.simple .hero .chev{width:42px;height:42px;font-size:27px}
+.hero:active .chev,.money:active .chev{background:rgba(255,255,255,.34)}
+body.simple .hero .chev,body.simple .money .chev{width:42px;height:42px;font-size:27px}
 .bar{height:7px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden;margin-top:12px}
 .bar i{display:block;height:100%;background:#fbbf24;border-radius:99px;transition:width .4s ease}
+/* ---------- money card: the total, impossible to miss ---------- */
+.money{display:block;width:100%;text-align:left;font:inherit;color:#fff;border:0;border-radius:18px;
+  padding:16px;margin-bottom:12px;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#92400e,#78350f);box-shadow:0 6px 18px rgba(120,53,15,.22)}
+.money:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.07)}
+.money .k{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.82}
+.money .v{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.03em;margin-top:5px;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.money .v small{font-size:14px;font-weight:700;opacity:.8;margin-left:6px;letter-spacing:0}
+.money .sub{font-size:13px;font-weight:600;opacity:.92;margin-top:6px}
+.money .parts{display:flex;height:10px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.2);margin-top:13px}
+.money .parts i{display:block;height:100%}
+.money .parts i+i{box-shadow:-2px 0 0 rgba(0,0,0,.18)}
+.money .leg{display:flex;flex-wrap:wrap;gap:5px 13px;margin-top:9px;font-size:11.5px;opacity:.95}
+.money .leg span{white-space:nowrap}
+.money .leg b{font-weight:800}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.money .dot{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+body.simple .money .v{font-size:44px}
+body.simple .money .k{font-size:12px}
+body.simple .money .sub{font-size:14px}
+body.simple .money .leg{font-size:12.5px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 15px;border-radius:12px;font-weight:700;font-size:15px;background:#eef1ec;color:var(--ink);border:1px solid transparent}
 .btn:active{transform:translateY(1px)}
 .btn.primary{background:var(--green);color:#fff}
@@ -230,6 +252,7 @@ body.simple .card-h h3{font-size:16px}
 @media (max-width:400px){
   .stat .v{font-size:17px}
   .hero .num{font-size:40px}
+  .money .v{font-size:34px}
   .quick button{font-size:12px}
   .tabbar button{font-size:10px}
 }
@@ -239,6 +262,7 @@ body.simple .card-h h3{font-size:16px}
   main{padding:0;max-width:none}
   .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
   .hero{background:#14532d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .money{background:#78350f!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -773,9 +797,9 @@ function viewHome(){
     }).join('');
   }
 
-  html += '<div class="grid g3" style="margin-bottom:12px">'+
-    stat('Total spent', money(st.total), 'chick '+money(st.chickCost))+
-    stat('Cost / live bird', money(st.perBird))+
+  html += moneyCard({ label:'Total spent', st:st, act:'tab:costs', aria:'Open costs' }) +
+    '<div class="grid g2" style="margin-bottom:12px">'+
+    stat('Feed used', kg(st.feedKg)+' kg', bagText(st.feedBags))+
     stat('Mortality', round(st.mortalityPct,1)+'%', st.dead+' lost')+
   '</div>';
 
@@ -805,6 +829,35 @@ function viewHome(){
     '</div>';
   }
   return html;
+}
+/* The one number that matters most: total spent, with a share bar so the
+   biggest cost is visible without reading a single label. */
+function moneyCard(o){
+  var st = o.st, total = +st.total || 0;
+  var cats = [
+    {v:+st.chickCost||0, l:'Chicks',   c:'#93c5fd'},
+    {v:+st.feedCost||0,  l:'Feed',     c:'#fbbf24'},
+    {v:+st.vacCost||0,   l:'Vaccines', c:'#86efac'},
+    {v:+st.medCost||0,   l:'Meds',     c:'#fca5a5'},
+    {v:+st.otherCost||0, l:'Other',    c:'#cbd5e1'}
+  ].filter(function(x){ return x.v>0; });
+  var parts = cats.map(function(x){
+    return '<i style="width:'+(x.v/total*100).toFixed(2)+'%;background:'+x.c+'"></i>';
+  }).join('');
+  var legend = (o.legend===false || !cats.length) ? '' :
+    '<div class="leg">'+cats.map(function(x){
+      return '<span><i class="dot" style="background:'+x.c+'"></i>'+x.l+' <b>'+Math.round(x.v/total*100)+'%</b></span>';
+    }).join('')+'</div>';
+  var inner =
+    '<div class="k">'+esc(o.label||'Total spent')+'</div>'+
+    '<div class="v">'+money(st.total)+'</div>'+
+    '<div class="sub">'+money(st.perBird)+' for each of '+st.live.toLocaleString('en-US')+' live birds</div>'+
+    (cats.length ? '<div class="parts">'+parts+'</div>'+legend : '');
+  if(o.act){
+    return '<button class="money" data-act="'+esc(o.act)+'" aria-label="'+esc(o.aria||'Open costs')+'">'+
+      '<span class="chev">\u203A</span>'+inner+'</button>';
+  }
+  return '<div class="money">'+inner+'</div>';
 }
 function recentActivity(bid, n){
   var out = [];
@@ -886,13 +939,14 @@ function viewCosts(){
   var tab = S.ui.costTab || 'feed';
 
   var html = batchBar();
-  html += '<div class="card"><div class="card-h"><h3>Spent on '+esc(b.name)+'</h3></div>'+
-    '<div class="row total"><span class="l">Total expenditure</span><span class="r">'+money(st.total)+'</span></div>'+
-    '<div class="row"><span class="l">Chicks</span><span class="r">'+money(st.chickCost)+'</span></div>'+
-    '<div class="row"><span class="l">Feeds</span><span class="r">'+money(st.feedCost)+'</span></div>'+
-    '<div class="row"><span class="l">Vaccines</span><span class="r">'+money(st.vacCost)+'</span></div>'+
-    '<div class="row"><span class="l">Medication</span><span class="r">'+money(st.medCost)+'</span></div>'+
-    '<div class="row"><span class="l">Other</span><span class="r">'+money(st.otherCost)+'</span></div>'+
+  html += moneyCard({ label:'Spent on '+b.name, st:st, legend:true });
+
+  html += '<div class="card"><div class="card-h"><h3>Where it went</h3></div>'+
+    '<div class="row"><span class="l"><i class="dot" style="background:#93c5fd"></i>Chicks</span><span class="r">'+money(st.chickCost)+'</span></div>'+
+    '<div class="row"><span class="l"><i class="dot" style="background:#fbbf24"></i>Feeds</span><span class="r">'+money(st.feedCost)+'</span></div>'+
+    '<div class="row"><span class="l"><i class="dot" style="background:#86efac"></i>Vaccines</span><span class="r">'+money(st.vacCost)+'</span></div>'+
+    '<div class="row"><span class="l"><i class="dot" style="background:#fca5a5"></i>Medication</span><span class="r">'+money(st.medCost)+'</span></div>'+
+    '<div class="row"><span class="l"><i class="dot" style="background:#cbd5e1"></i>Other</span><span class="r">'+money(st.otherCost)+'</span></div>'+
     '<div class="row"><span class="l">Per live bird</span><span class="r">'+money(st.perBird)+'</span></div>'+
   '</div>';
 
@@ -1554,8 +1608,8 @@ function speakScreen(){
     say('Ripoti. Matumizi shilingi '+Math.round(st.total)+'. Faida shilingi '+Math.round(st.profit)+'.',
           'Report. Spent '+Math.round(st.total)+'. Profit '+Math.round(st.profit)+' shillings.');
   } else {
-    say('Kuku '+st.live+' wanaishi. Siku '+d+'.'+ (toLay>0 ? ' Siku '+toLay+' kabla ya kutaga.' : ' Wameanza kutaga.'),
-          st.live+' live birds. Day '+d+'.'+(toLay>0 ? ' '+toLay+' days to point of lay.' : ' Laying has started.'));
+    say('Kuku '+st.live+' wanaishi. Matumizi shilingi '+Math.round(st.total)+'. Siku '+d+'.'+ (toLay>0 ? ' Siku '+toLay+' kabla ya kutaga.' : ' Wameanza kutaga.'),
+          st.live+' live birds. Spent '+Math.round(st.total)+' shillings. Day '+d+'.'+(toLay>0 ? ' '+toLay+' days to point of lay.' : ' Laying has started.'));
   }
 }
 
