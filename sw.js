@@ -1,6 +1,6 @@
 /* KukuTrack service worker — makes the app work fully offline.
    Bump CACHE when index.html changes so phones pick up the new version. */
-var CACHE = 'kukutrack-v3';
+var CACHE = 'kukutrack-v5';
 var ASSETS = [
   './',
   './index.html',

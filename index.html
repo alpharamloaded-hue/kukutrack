@@ -83,6 +83,9 @@ main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
 .chip.info{background:#e0e7ff;color:var(--blue)}
 .batchbar{display:flex;gap:8px;margin-bottom:12px;align-items:center}
 .batchbar select{flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;box-shadow:var(--shadow)}
+.singlebar{display:flex;align-items:baseline;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow)}
+.singlebar .sb-name{font-weight:800;font-size:15px}
+.singlebar .sb-sub{font-size:12px;color:var(--muted)}
 .batchbar .add{width:44px;height:44px;border-radius:12px;background:var(--green);color:#fff;font-size:22px;display:grid;place-items:center;flex:none}
 .seg{display:flex;gap:4px;background:#e9ece6;padding:4px;border-radius:12px;margin-bottom:12px;overflow:auto}
 .seg button{flex:1;padding:8px 6px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
@@ -274,6 +277,10 @@ function trayText(eggs){
   var s = n<10 ? (Math.round(n*10)/10) : Math.round(n);
   return s + (s===1?' tray':' trays');
 }
+function bagText(bags){
+  var n = Math.round((+bags||0)*100)/100;
+  return n + (n===1?' bag':' bags');
+}
 function plural(n, one, many){ return n+' ' + (n===1?one:(many||one+'s')); }
 
 /* ---------------- state ---------------- */
@@ -399,6 +406,49 @@ function nextVaccines(b, n){
   return scheduleFor(b).filter(function(v){ return v.status!=='given'; }).slice(0, n||3);
 }
 
+
+/* ---------------- first-run starting flock ----------------
+   Pre-loaded from the farm's own figures. Only used when the phone
+   has no saved data yet, so editing or deleting it is permanent. */
+var SEED = {
+  batch: { id:'flock-1', name:'First flock', breed:'Other', hatchDate:'2026-11-04',
+           chicksBought:300, chickCost:0, polWeeks:18, notes:'Arrived 04 Nov 2026' },
+  deaths: [
+    { date:'2026-11-10', count:20, cause:'Unknown', notes:'Lost during the first week' }
+  ],
+  feeds: [
+    { date:'2026-11-04', feedType:'Chick mash (starter)', qty:1, unit:'bags', bags:1, kg:50, price:4300, cost:4300, notes:'Weeks 1-2' },
+    { date:'2026-11-18', feedType:'Chick mash (starter)', qty:2, unit:'bags', bags:2, kg:100, price:4300, cost:8600, notes:'Weeks 3-4' }
+  ],
+  vaccines: [
+    { slot:'marek:1',  name:"Marek's disease",            age:1,  route:'Injection (hatchery)', date:'2026-11-04', cost:0, doses:300, notes:'Done at the hatchery — delete if it was not given' },
+    { slot:'nd_hb1:7',  name:'Newcastle HB1',            age:7,  route:'Eye drop / intranasal', date:'2026-11-10', cost:400, doses:300, notes:'Week 1' },
+    { slot:'ibd1:14',   name:'Gumboro (IBD) 1st dose',   age:14, route:'Drinking water',       date:'2026-11-17', cost:500, doses:290, notes:'Week 2' },
+    { slot:'ibd2:21',   name:'Gumboro (IBD) 2nd dose',   age:21, route:'Drinking water',       date:'2026-11-24', cost:450, doses:285, notes:'Week 3' }
+  ],
+  meds: [
+    { date:'2026-11-04', product:'Vitamins', cat:'Vitamin / tonic', dose:'', cost:800, withdrawal:0, notes:'' }
+  ],
+  expenses: [
+    { date:'2026-11-04', cat:'Other', amount:3000, notes:'Charcoal for brooder heat (first month)' }
+  ]
+};
+function copyRow(src, batchId){
+  var o = { id:uid(), batchId:batchId };
+  for(var k in src) o[k]=src[k];
+  return o;
+}
+function firstRunSeed(){
+  var b = {}; for(var k in SEED.batch) b[k]=SEED.batch[k];
+  b.createdAt = new Date().toISOString();
+  S.batches = [b];
+  S.activeId = b.id;
+  S.deaths = SEED.deaths.map(function(r){ return copyRow(r, b.id); });
+  S.feeds = SEED.feeds.map(function(r){ return copyRow(r, b.id); });
+  S.vaccines = SEED.vaccines.map(function(r){ return copyRow(r, b.id); });
+  S.meds = SEED.meds.map(function(r){ return copyRow(r, b.id); });
+  S.expenses = SEED.expenses.map(function(r){ return copyRow(r, b.id); });
+}
 /* ---------------- stats ---------------- */
 function computeStats(batchIds){
   var ids = Array.isArray(batchIds) ? batchIds : (batchIds ? [batchIds] : S.batches.map(function(b){ return b.id; }));
@@ -591,11 +641,15 @@ function setTab(t){ S.ui.tab=t; save(); render(); }
 
 function batchBar(){
   if(!S.batches.length) return '';
+  if(S.batches.length===1){
+    var only = S.batches[0];
+    return '<div class="singlebar"><span class="sb-name">'+esc(only.name)+'</span>'+
+      '<span class="sb-sub">'+esc(only.breed||'')+(only.chicksBought? ' · '+only.chicksBought+' chicks':'')+'</span></div>';
+  }
   var opts = S.batches.map(function(b){
     return '<option value="'+b.id+'"'+(b.id===S.activeId?' selected':'')+'>'+esc(b.name)+' · '+esc(b.breed||'')+'</option>';
   }).join('');
-  return '<div class="batchbar"><select data-act="sel:batch">'+opts+'</select>'+
-    '<button class="add" data-act="add:batch" aria-label="New batch">+</button></div>';
+  return '<div class="batchbar"><select data-act="sel:batch">'+opts+'</select></div>';
 }
 function stat(k,v,s){ return '<div class="stat"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+esc(s)+'</div>':'')+'</div>'; }
 
@@ -689,6 +743,7 @@ function viewHome(){
   '</div>';
 
   if(S.batches.length>1){
+    // only shown when more than one flock exists
     var all = computeStats(null);
     html += '<div class="card"><div class="card-h"><h3>All flocks</h3><button class="btn sm ghost" data-act="report:all">Report</button></div>'+
       '<div class="grid g3">'+stat('Live birds', all.live.toLocaleString('en-US'))+stat('Total spent', money(all.total))+stat('Profit', money(all.profit))+'</div>'+
@@ -736,9 +791,8 @@ function viewFlock(){
     '<div class="row"><span class="l">Value lost to deaths</span><span class="r">'+money(st.lostValue)+'</span></div>'+
   '</div>';
 
-  html += '<div class="quick" style="grid-template-columns:1fr 1fr">'+
+  html += '<div class="quick" style="grid-template-columns:1fr">'+
     '<button data-act="add:death"><span class="ic">\u2620\uFE0F</span>Record a death</button>'+
-    '<button data-act="add:batch"><span class="ic">\u{1F423}</span>New batch</button>'+
   '</div>';
 
   html += '<div class="card"><div class="card-h"><h3>Timeline</h3></div><div class="mil">'+
@@ -802,7 +856,7 @@ function viewCosts(){
     '</div>';
     html += '<button class="btn primary block" data-act="add:feed" style="margin-bottom:12px">+ Add feed purchase</button>';
     html += listHTML('feeds', b.id, function(f){
-      return {title:f.feedType, sub:fmtDate(f.date)+' · '+kg(f.kg)+' kg'+(f.bags? ' ('+round(f.bags,2)+' bags)':''), right:money(f.cost)};
+      return {title:f.feedType, sub:fmtDate(f.date)+' · '+kg(f.kg)+' kg'+(f.bags? ' ('+bagText(f.bags)+')':''), right:money(f.cost)};
     }, 'No feed recorded yet.');
   }
   if(tab==='vac'){
@@ -1086,6 +1140,10 @@ function viewSettings(){
         '<button class="btn sm ghost" data-act="edit:vaccinetpl:'+esc(t.key)+'">Edit</button></li>';
     }).join('')+'</ul></div>';
 
+  html += '<div class="card"><div class="card-h"><h3>Advanced</h3></div>'+
+    '<p class="tiny" style="margin:0 0 10px">Most farms keep one flock at a time. Only start a new flock when this one is finished, sold or moved out — each flock keeps its own records.</p>'+
+    '<button class="btn ghost block" data-act="add:batch">Start a new flock…</button>'+
+  '</div>';
   html += '<div class="card"><div class="card-h"><h3>Data</h3></div>'+
     '<div class="row"><span class="l">Last backup</span><span class="r">'+(s.lastBackup?fmtDate(s.lastBackup):'never')+'</span></div>'+
     '<div class="row"><span class="l">Storage</span><span class="r">'+(storageOK?'working':'blocked')+'</span></div>'+
@@ -1285,6 +1343,9 @@ var FORMS = {
 /* =====================  HANDLERS  ===================== */
 function openAdd(kind){
   var b = activeBatch();
+  if(kind==='batch' && S.batches.length){
+    if(!confirm('Start a new flock?\n\nYour current flock keeps its own records. Do this only when the flock is finished or sold.')) return;
+  }
   if(kind!=='batch' && !b){ toast('Create a batch first'); return; }
   var titles = {batch:'New batch',death:'Record a death',feed:'Add feed',med:'Add medicine',expense:'Add expense',egg:'Add eggs',income:'Add income'};
   openSheet(titles[kind]||'Add', FORMS[kind](b && b.id));
@@ -1636,7 +1697,10 @@ function renderReportsIfNeeded(){
   if(S.ui.tab==='reports') render();
 }
 function boot(){
+  var hadData = false;
+  try { hadData = !!localStorage.getItem(STORE_KEY); } catch(e) {}
   load();
+  if(!hadData && !S.batches.length){ firstRunSeed(); saveNow(); }
   if(!S.activeId && S.batches.length) S.activeId = S.batches[0].id;
   if(S.activeId && !batchById(S.activeId) && S.batches.length) S.activeId = S.batches[0].id;
   render();
@@ -1660,7 +1724,7 @@ function boot(){
       }).catch(function(){});
     }catch(e){}
   }
-  window.__kuku = { computeStats:computeStats, ageDays:ageDays, stageOf:stageOf, scheduleFor:scheduleFor,
+  window.__kuku = { computeStats:computeStats, ageDays:ageDays, stageOf:stageOf, scheduleFor:scheduleFor, firstRunSeed:firstRunSeed, SEED:SEED,
     diffDays:diffDays, addDays:addDays, polDate:polDate, weekBars:weekBars, donutSVG:donutSVG,
     get state(){ return S; }, set state(v){ S=v; }, baseState:baseState, mergeState:mergeState, ageLabel:ageLabel, clamp:clamp };
 }

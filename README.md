@@ -10,6 +10,12 @@ An offline Android app for managing a layer flock from day-old chicks to point o
 2. Tap the **⋮** menu → **Install app** (or **Add to Home screen**).
 3. KukuTrack now opens from your home screen, fully offline.
 
+## One flock at a time
+
+KukuTrack is built for a single flock so the numbers can never be confused. A new flock can only be started from **Settings → Advanced**, and it asks for confirmation.
+
+On first run the app opens with the farm's own figures already entered (300 chicks arrived 04 Nov 2026, 20 lost in week one, chick mash and week 1-3 vaccines). Edit or delete any of it — it is only a starting point.
+
 ## What it does
 
 - **Flock & mortality** — number of chicks, live count, every death recorded with date, count, cause and notes; mortality % and cause breakdown.
