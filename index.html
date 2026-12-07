@@ -228,7 +228,7 @@ var INCOME_CATS = ['Eggs (bulk)','Spent hens','Manure','Other'];
 var BREEDS = ['Kenbro','KARI Kienyeji','Harco','Bovans Brown','Lohmann Brown','Isa Brown','Sasso','Kuroiler','Local / mixed','Other'];
 
 var DEFAULT_SCHEDULE = [
-  {key:'marek',    name:"Marek's disease",            age:1,   route:'Injection (hatchery)', note:'Normally done at the hatchery before the chicks travel.'},
+  {key:'marek',    name:"Marek's disease",            age:1,   route:'Injection (hatchery)', note:'Normally done at the hatchery before the chicks travel. Off by default — switch it on in Settings if your chicks arrive unvaccinated.', defaultOff:true},
   {key:'nd_hb1',   name:'Newcastle HB1',              age:7,   route:'Eye drop / intranasal', note:'First Newcastle protection.'},
   {key:'ibd1',     name:'Gumboro (IBD) 1st dose',     age:14,  route:'Drinking water',       note:'Thirst the birds 1-2 hours first, then mix in clean water.'},
   {key:'ibd2',     name:'Gumboro (IBD) 2nd dose',     age:21,  route:'Drinking water',       note:''},
@@ -288,7 +288,7 @@ function baseState(){
   return {
     v:1,
     settings:{ farmName:'', currency:'KSh', bagKg:50, polWeeks:18, traySize:30, lastBackup:null },
-    schedule: DEFAULT_SCHEDULE.map(function(x){ var c={}; for(var k in x) c[k]=x[k]; c.enabled=true; return c; }),
+    schedule: DEFAULT_SCHEDULE.map(function(x){ var c={}; for(var k in x) c[k]=x[k]; c.enabled = !x.defaultOff; return c; }),
     batches:[], activeId:null,
     deaths:[], feeds:[], vaccines:[], meds:[], expenses:[], eggs:[], incomes:[],
     ui:{ tab:'home', costTab:'feed', reportAll:false, lastSaved:null }
@@ -421,7 +421,6 @@ var SEED = {
     { date:'2026-11-18', feedType:'Chick mash (starter)', qty:2, unit:'bags', bags:2, kg:100, price:4300, cost:8600, notes:'Weeks 3-4' }
   ],
   vaccines: [
-    { slot:'marek:1',  name:"Marek's disease",            age:1,  route:'Injection (hatchery)', date:'2026-11-04', cost:0, doses:300, notes:'Done at the hatchery — delete if it was not given' },
     { slot:'nd_hb1:7',  name:'Newcastle HB1',            age:7,  route:'Eye drop / intranasal', date:'2026-11-10', cost:400, doses:300, notes:'Week 1' },
     { slot:'ibd1:14',   name:'Gumboro (IBD) 1st dose',   age:14, route:'Drinking water',       date:'2026-11-17', cost:500, doses:290, notes:'Week 2' },
     { slot:'ibd2:21',   name:'Gumboro (IBD) 2nd dose',   age:21, route:'Drinking water',       date:'2026-11-24', cost:450, doses:285, notes:'Week 3' }

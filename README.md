@@ -14,14 +14,14 @@ An offline Android app for managing a layer flock from day-old chicks to point o
 
 KukuTrack is built for a single flock so the numbers can never be confused. A new flock can only be started from **Settings → Advanced**, and it asks for confirmation.
 
-On first run the app opens with the farm's own figures already entered (300 chicks arrived 04 Nov 2026, 20 lost in week one, chick mash and week 1-3 vaccines). Edit or delete any of it — it is only a starting point.
+On first run the app opens with the farm's own figures already entered (300 chicks arrived 04 Nov 2026, 20 lost in week one, chick mash, and the week 1-3 vaccines that were actually given). Edit or delete any of it — it is only a starting point.
 
 ## What it does
 
 - **Flock & mortality** — number of chicks, live count, every death recorded with date, count, cause and notes; mortality % and cause breakdown.
 - **Age tracking** — day/week age, growth stage, point-of-lay countdown, milestones and age at first egg.
 - **Costs** — chicks, feed (bags or kg), vaccines, medication and other expenses, with totals per category, total spend, cost per bird and cost per kg of feed.
-- **Vaccinations** — Kenya / East Africa layer programme pre-loaded (Marek's, Newcastle, Gumboro, Fowl Pox, IB, deworming, killed boosters), due/overdue status and cost per dose. The schedule is editable.
+- **Vaccinations** — Kenya / East Africa layer programme pre-loaded (Marek's, Newcastle, Gumboro, Fowl Pox, IB, deworming, killed boosters), due/overdue status and cost per dose. The schedule is editable. Hatchery vaccines such as Marek's are switched off by default so they never show as overdue.
 - **Health** — medication log with withdrawal periods, outbreak alerts when deaths rise, and a brooder/grower care guide.
 - **Eggs & profit** — daily collection, % lay, trays, egg sales, revenue, cost per egg, break-even eggs and profit.
 - **Reports** — charts, category totals, per-bird numbers, CSV exports and a print/PDF summary.
