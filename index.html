@@ -269,7 +269,6 @@ body.simple .card-h h3{font-size:16px}
 <body>
 <header class="appbar">
   <div class="brand">KukuTrack <span id="farmName"></span></div>
-  <button class="icon-btn" data-act="speak" aria-label="Hear this screen">&#128264;</button>
   <button class="icon-btn" data-act="menu" aria-label="Menu">&#8942;</button>
 </header>
 <main id="view"></main>
@@ -1242,9 +1241,6 @@ function viewSettings(){
   html += '<div class="card"><div class="card-h"><h3>Easier to use</h3></div>'+
     '<button class="btn '+(s.simple!==false?'primary':'ghost')+' block" data-act="toggle:simple">'+
       (s.simple!==false?'\u2714 ':'')+'Big buttons and pictures</button>'+
-    '<button class="btn '+(s.voice!==false?'primary':'ghost')+' block" style="margin-top:8px" data-act="toggle:voice">'+
-      (s.voice!==false?'\u{1F50A} ':'\u{1F507} ')+'Spoken feedback</button>'+
-    '<button class="btn ghost block" style="margin-top:8px" data-act="speak">\u{1F5E3}\uFE0F Hear this screen</button>'+
   '</div>';
 
   html += '<div class="card"><div class="card-h"><h3>Vaccination programme</h3>'+
