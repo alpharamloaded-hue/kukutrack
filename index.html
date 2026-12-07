@@ -26,7 +26,7 @@ body{
   background:var(--bg);color:var(--ink);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;
-  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 74px);
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
@@ -75,10 +75,6 @@ main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
 .quick button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:var(--shadow)}
 .quick button .ic{font-size:19px;line-height:1}
 .quick button:active{background:#eef1ec}
-.bigfeed{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--green);color:#fff;border:1px solid var(--green-d);border-radius:14px;padding:17px 14px;font-size:17px;font-weight:800;letter-spacing:.01em;margin-bottom:10px;box-shadow:0 6px 16px rgba(20,83,45,.3)}
-.bigfeed:active{transform:translateY(1px);box-shadow:0 3px 9px rgba(20,83,45,.3)}
-.bigfeed .ic{font-size:23px;line-height:1}
-.bigfeed .sub{display:block;font-size:11.5px;font-weight:600;opacity:.82;margin-top:3px;letter-spacing:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:#eef1ec;color:var(--muted);white-space:nowrap}
 .chip.ok{background:var(--green-l);color:#166534}
@@ -149,6 +145,14 @@ main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
 .tabbar button .ic{font-size:20px;line-height:1;filter:grayscale(1);opacity:.7}
 .tabbar button.on{color:var(--green)}
 .tabbar button.on .ic{filter:none;opacity:1}
+/* ---------- floating add-feed button ---------- */
+.fab{position:fixed;right:14px;bottom:calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));z-index:45;
+  display:flex;align-items:center;gap:8px;height:52px;padding:0 20px 0 16px;border-radius:26px;
+  background:var(--green);color:#fff;font-size:16px;font-weight:800;border:0;
+  box-shadow:0 8px 22px rgba(20,83,45,.45),0 2px 6px rgba(0,0,0,.16)}
+.fab:active{transform:translateY(1px);box-shadow:0 4px 12px rgba(20,83,45,.4)}
+.fab .ic{font-size:20px;line-height:1}
+@media (min-width:700px){ .fab{right:calc(50vw - 320px + 14px)} }
 /* ---------- sheet ---------- */
 .sheet-bg{position:fixed;inset:0;background:rgba(10,20,14,.45);z-index:60;display:none;align-items:flex-end;justify-content:center}
 .sheet-bg.open{display:flex}
@@ -188,7 +192,7 @@ main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
   .tabbar button{font-size:10px}
 }
 @media print{
-  .appbar,.tabbar,.batchbar,.quick,.btn,.seg,.icon-btn,.no-print{display:none!important}
+  .appbar,.tabbar,.batchbar,.quick,.btn,.seg,.icon-btn,.fab,.no-print{display:none!important}
   body{background:#fff;padding:0}
   main{padding:0;max-width:none}
   .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
@@ -209,6 +213,7 @@ main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
   <button data-act="tab:health" data-tab="health"><em class="ic">&#128137;</em>Health</button>
   <button data-act="tab:eggs" data-tab="eggs"><em class="ic">&#129370;</em>Eggs</button>
 </nav>
+<button class="fab" data-act="add:feed" aria-label="Add feed"><span class="ic">&#127806;</span>Add feed</button>
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -706,8 +711,8 @@ function viewHome(){
       '<div class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
       '<div class="foot">'+esc(foot)+'</div>'+
     '</div>'+
-    '<button class="bigfeed" data-act="add:feed"><span class="ic">\u{1F33E}</span><span>Add feed<span class="sub">Bags or kg, and the price paid</span></span></button>'+
     '<div class="quick">'+
+      '<button data-act="add:feed"><span class="ic">\u{1F33E}</span>Add feed</button>'+
       '<button data-act="add:death"><span class="ic">\u2620\uFE0F</span>Record death</button>'+
       '<button data-act="tab:health"><span class="ic">\u{1F489}</span>Vaccine</button>'+
       '<button data-act="add:med"><span class="ic">\u{1F48A}</span>Medicine</button>'+
@@ -794,8 +799,7 @@ function viewFlock(){
     '<div class="row"><span class="l">Value lost to deaths</span><span class="r">'+money(st.lostValue)+'</span></div>'+
   '</div>';
 
-  html += '<button class="bigfeed" data-act="add:feed"><span class="ic">\u{1F33E}</span><span>Add feed<span class="sub">Bags or kg, with the price paid</span></span></button>'+
-    '<div class="quick" style="grid-template-columns:1fr">'+
+  html += '<div class="quick" style="grid-template-columns:1fr">'+
     '<button data-act="add:death"><span class="ic">\u2620\uFE0F</span>Record a death</button>'+
   '</div>';
 
@@ -858,7 +862,7 @@ function viewCosts(){
       stat('Cost per kg', st.costPerKg?money2(st.costPerKg):'—')+
       stat('Per bird', kg(st.feedPerBird)+' kg')+
     '</div>';
-    html += '<button class="bigfeed" data-act="add:feed"><span class="ic">\u{1F33E}</span><span>Add feed<span class="sub">Bags or kg, with the price paid</span></span></button>';
+    html += '<button class="btn primary block" data-act="add:feed" style="margin-bottom:12px">+ Add feed purchase</button>';
     html += listHTML('feeds', b.id, function(f){
       return {title:f.feedType, sub:fmtDate(f.date)+' · '+kg(f.kg)+' kg'+(f.bags? ' ('+bagText(f.bags)+')':''), right:money(f.cost)};
     }, 'No feed recorded yet.');
