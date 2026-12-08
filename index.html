@@ -284,7 +284,6 @@ body.simple .card-h h3{font-size:16px}
 <div class="askbg" id="askBg"></div>
 <div class="toast" id="toast"></div>
 <script>
-
 (function(){
 'use strict';
 
@@ -348,9 +347,12 @@ function money2(n){
   return S.settings.currency + ' ' + v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 function kg(n){ return (Math.round((+n||0)*10)/10).toLocaleString('en-US'); }
-function trayText(eggs){
+function trayN(eggs){
   var n = (+eggs||0)/(+S.settings.traySize||30);
-  var s = n<10 ? (Math.round(n*10)/10) : Math.round(n);
+  return n<10 ? (Math.round(n*10)/10) : Math.round(n);
+}
+function trayText(eggs){
+  var s = trayN(eggs);
   return s + (s===1?' tray':' trays');
 }
 function bagText(bags){
@@ -362,8 +364,8 @@ function plural(n, one, many){ return n+' ' + (n===1?one:(many||one+'s')); }
 /* ---------------- state ---------------- */
 function baseState(){
   return {
-    v:1,
-    settings:{ farmName:'', currency:'KSh', bagKg:50, polWeeks:18, traySize:30, lastBackup:null, simple:true, voice:true },
+    v:2,
+    settings:{ farmName:'', currency:'KSh', bagKg:70, polWeeks:18, traySize:30, lastBackup:null, simple:true, voice:true },
     schedule: DEFAULT_SCHEDULE.map(function(x){ var c={}; for(var k in x) c[k]=x[k]; c.enabled = !x.defaultOff; return c; }),
     batches:[], activeId:null,
     deaths:[], feeds:[], vaccines:[], meds:[], expenses:[], eggs:[], incomes:[],
@@ -395,6 +397,18 @@ function mergeState(def, src){
   }
   if(!def.schedule || !def.schedule.length) def.schedule = baseState().schedule;
   return def;
+}
+/* One-time fixes for phones that already have records from an older version. */
+function migrate(){
+  var oldDefault = (+S.settings.bagKg === 50);
+  if(!oldDefault && (+S.v||2) >= 2) return false;
+  if(oldDefault) S.settings.bagKg = 70;
+  var perBag = +S.settings.bagKg || 70;
+  (S.feeds||[]).forEach(function(f){
+    if(f.unit==='bags' && +f.bags>0) f.kg = +f.bags * perBag;
+  });
+  S.v = 2;
+  return true;
 }
 var saveTimer=null;
 function save(){
@@ -437,19 +451,18 @@ function ageLabel(days){
 }
 function stageOf(b){
   var w = ageDays(b)/7, pol = polWeeks(b);
-  if(w < 4)  return {name:'Brooder (chick)', key:'brooder', pct: w/4};
-  if(w < 8)  return {name:'Grower',          key:'grower',  pct: (w-4)/4};
-  if(w < 16) return {name:'Developer',       key:'developer', pct:(w-8)/8};
+  if(w < 8)  return {name:'Chicks', key:'chicks', pct: w/8};
+  if(w < 16) return {name:'Growers', key:'grower', pct:(w-8)/8};
   if(w < pol) return {name:'Pre-lay (pullet)', key:'prelay', pct:(w-16)/Math.max(1,pol-16)};
-  return {name:'Layer', key:'layer', pct:1};
+  return {name:'Layers', key:'layer', pct:1};
 }
 function milestones(b){
   var pol = polWeeks(b);
   return [
     {t:'Chicks arrive', d:b.hatchDate, note:b.chicksBought+' chicks'},
     {t:'Brooding ends (4 wks)', d:addDays(b.hatchDate,28)},
-    {t:'Grower phase ends (8 wks)', d:addDays(b.hatchDate,56)},
-    {t:'Developer phase ends (16 wks)', d:addDays(b.hatchDate,112)},
+    {t:'Growers start (8 wks)', d:addDays(b.hatchDate,56)},
+    {t:'Pre-lay starts (16 wks)', d:addDays(b.hatchDate,112)},
     {t:'Point of lay ('+pol+' wks)', d:polDate(b)},
     {t:'Peak lay (~30 wks)', d:addDays(b.hatchDate, pol*7 + 84)}
   ];
@@ -493,8 +506,8 @@ var SEED = {
     { date:'2026-11-10', count:20, cause:'Unknown', notes:'Lost during the first week' }
   ],
   feeds: [
-    { date:'2026-11-04', feedType:'Chick mash (starter)', qty:1, unit:'bags', bags:1, kg:50, price:4300, cost:4300, notes:'Weeks 1-2' },
-    { date:'2026-11-18', feedType:'Chick mash (starter)', qty:2, unit:'bags', bags:2, kg:100, price:4300, cost:8600, notes:'Weeks 3-4' }
+    { date:'2026-11-04', feedType:'Chick mash (starter)', qty:1, unit:'bags', bags:1, kg:70, price:4300, cost:4300, notes:'Weeks 1-2' },
+    { date:'2026-11-18', feedType:'Chick mash (starter)', qty:2, unit:'bags', bags:2, kg:140, price:4300, cost:8600, notes:'Weeks 3-4' }
   ],
   vaccines: [
     { slot:'nd_hb1:7',  name:'Newcastle HB1',            age:7,  route:'Eye drop / intranasal', date:'2026-11-10', cost:400, doses:300, notes:'Week 1' },
@@ -695,7 +708,6 @@ function weekBars(deaths, weeks){
       (b.value?'<span>'+b.value+'</span>':'')+'</div>';
   }).join('')+'</div><div class="tiny" style="display:flex;justify-content:space-between;margin-top:2px"><span>'+(weeks)+' weeks ago</span><span>this week</span></div>';
 }
-
 /* =====================  VIEWS  ===================== */
 function render(){
   var v = $('#view');
@@ -763,7 +775,7 @@ function viewHome(){
   var hero, foot;
   if(st.firstEggDate){
     hero = '<div class="age">Day '+days+' · '+ageLabel(days)+' · '+esc(stage.name)+' · laying</div>';
-    foot = 'First egg '+fmtDate(st.firstEggDate)+' · '+st.eggTotal.toLocaleString('en-US')+' eggs so far · '+round(st.avgLay,1)+'% average lay';
+    foot = 'First egg '+fmtDate(st.firstEggDate)+' · '+trayText(st.eggTotal)+' so far · '+round(st.avgLay,1)+'% average lay';
   } else {
     hero = '<div class="age">Day '+days+' · '+ageLabel(days)+' · '+esc(stage.name)+'</div>';
     foot = toLay>0 ? 'Point of lay in '+plural(toLay,'day')+' · '+fmtDate(polDate(b))
@@ -798,7 +810,7 @@ function viewHome(){
 
   html += moneyCard({ label:'Total spent', st:st, act:'tab:costs', aria:'Open costs' }) +
     '<div class="grid g2" style="margin-bottom:12px">'+
-    stat('Feed used', kg(st.feedKg)+' kg', bagText(st.feedBags))+
+    stat('Cost / live bird', money(st.perBird), st.live+' birds')+
     stat('Mortality', round(st.mortalityPct,1)+'%', st.dead+' lost')+
   '</div>';
 
@@ -865,7 +877,7 @@ function recentActivity(bid, n){
   rowsFor('vaccines',bid).forEach(function(v){ out.push({date:v.date, title:'Vaccine · '+v.name, amount:v.cost}); });
   rowsFor('meds',bid).forEach(function(m){ out.push({date:m.date, title:'Medicine · '+m.product, amount:m.cost}); });
   rowsFor('expenses',bid).forEach(function(e){ out.push({date:e.date, title:'Expense · '+e.cat, amount:e.amount}); });
-  rowsFor('eggs',bid).forEach(function(e){ out.push({date:e.date, title:'Eggs collected', sub:(+e.collected||0)+' eggs', amount:e.sold? (+e.sold*+e.pricePerEgg||0) : null}); });
+  rowsFor('eggs',bid).forEach(function(e){ out.push({date:e.date, title:'Eggs collected', sub:(+e.collected||0)+' eggs · '+trayText(e.collected), amount:e.sold? (+e.sold*+e.pricePerEgg||0) : null}); });
   out.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
   return out.slice(0,n);
 }
@@ -894,7 +906,7 @@ function viewFlock(){
     '<div class="row"><span class="l">Stage</span><span class="r">'+esc(stage.name)+'</span></div>'+
     '<div class="row"><span class="l">Point of lay</span><span class="r">'+fmtDate(polDate(b))+'</span></div>'+
     '<div class="row"><span class="l">Chick cost</span><span class="r">'+money(st.chickCost)+'</span></div>'+
-    '<div class="row"><span class="l">Cost per bird placed</span><span class="r">'+money(st.perPlaced)+'</span></div>'+
+    '<div class="row"><span class="l">Cost per live bird</span><span class="r">'+money(st.perBird)+'</span></div>'+
     '<div class="row"><span class="l">Value lost to deaths</span><span class="r">'+money(st.lostValue)+'</span></div>'+
   '</div>';
 
@@ -946,7 +958,7 @@ function viewCosts(){
     '<div class="row"><span class="l"><i class="dot" style="background:#86efac"></i>Vaccines</span><span class="r">'+money(st.vacCost)+'</span></div>'+
     '<div class="row"><span class="l"><i class="dot" style="background:#fca5a5"></i>Medication</span><span class="r">'+money(st.medCost)+'</span></div>'+
     '<div class="row"><span class="l"><i class="dot" style="background:#cbd5e1"></i>Other</span><span class="r">'+money(st.otherCost)+'</span></div>'+
-    '<div class="row"><span class="l">Per live bird</span><span class="r">'+money(st.perBird)+'</span></div>'+
+    '<div class="row"><span class="l">Cost per live bird</span><span class="r">'+money(st.perBird)+'</span></div>'+
   '</div>';
 
   html += '<div class="seg">'+
@@ -1010,7 +1022,6 @@ function listHTML(kind, bid, mapper, emptyText){
       '<button class="delx" data-act="del:'+kind+':'+r.id+'" aria-label="Delete">\u2715</button></li>';
   }).join('')+'</ul></div>';
 }
-
 /* ---------------- HEALTH ---------------- */
 function viewHealth(){
   if(!S.batches.length) return onboarding();
@@ -1112,8 +1123,8 @@ function viewEggs(){
   var layPct = st.live ? (tEggs/st.live*100) : 0;
 
   var html = batchBar();
-  html += '<div class="hero"><div class="num">'+tEggs+'<small>eggs today</small></div>'+
-    '<div class="age">'+round(layPct,1)+'% lay · '+trayText(tEggs)+'</div>'+
+  html += '<div class="hero"><div class="num">'+trayN(tEggs)+'<small>trays today</small></div>'+
+    '<div class="age">'+round(layPct,1)+'% lay · '+plural(tEggs,'egg')+'</div>'+
     '<div class="foot">'+st.live+' live hens · '+(st.firstEggDate? 'laying since '+fmtDate(st.firstEggDate) : 'no eggs recorded yet')+'</div></div>';
 
   html += '<div class="quick" style="grid-template-columns:1fr 1fr">'+
@@ -1122,7 +1133,7 @@ function viewEggs(){
   '</div>';
 
   html += '<div class="grid g2" style="margin-bottom:12px">'+
-    stat('Eggs collected', st.eggTotal.toLocaleString('en-US'), round(st.trays,0)+' trays')+
+    stat('Trays collected', trayText(st.eggTotal), st.eggTotal.toLocaleString('en-US')+' eggs')+
     stat('Average lay', round(st.avgLay,1)+'%', st.eggDays+' days')+
     stat('Egg income', money(st.eggRevenue), st.eggSold+' sold')+
     stat('Cost per egg', st.eggTotal? money2(st.costPerEgg) : '—')+
@@ -1142,8 +1153,8 @@ function viewEggs(){
   html += '<div class="card flush"><div class="card-h" style="padding:14px 14px 0"><h3>Egg log</h3></div>'+
     (rows.length ? '<ul class="list">'+rows.map(function(e){
       var pct = st.live? (+e.collected||0)/st.live*100 : 0;
-      return '<li><div class="li-main"><div class="li-t">'+(+e.collected||0)+' eggs <span class="chip">'+round(pct,1)+'%</span></div>'+
-        '<div class="li-s">'+fmtDate(e.date)+(e.sold?' · sold '+e.sold+' for '+money(+e.sold*+e.pricePerEgg):'')+(e.broken?' · '+e.broken+' broken':'')+'</div></div>'+
+      return '<li><div class="li-main"><div class="li-t">'+trayText(e.collected)+' <span class="chip">'+round(pct,1)+'%</span></div>'+
+        '<div class="li-s">'+fmtDate(e.date)+(e.sold?' · sold '+trayText(e.sold)+' for '+money(+e.sold*+e.pricePerEgg):'')+(e.broken?' · '+plural(e.broken,'egg')+' broken':'')+'</div></div>'+
         '<button class="delx" data-act="del:eggs:'+e.id+'" aria-label="Delete">\u2715</button></li>';
     }).join('')+'</ul>' : '<div class="empty">No eggs recorded yet.</div>')+
   '</div>';
@@ -1188,7 +1199,6 @@ function viewReports(){
   html += '<div class="card"><div class="card-h"><h3>Per-bird numbers</h3></div>'+
     '<div class="row"><span class="l">Chicks placed</span><span class="r">'+st.chicks.toLocaleString('en-US')+'</span></div>'+
     '<div class="row"><span class="l">Birds alive</span><span class="r">'+st.live.toLocaleString('en-US')+'</span></div>'+
-    '<div class="row"><span class="l">Cost per bird placed</span><span class="r">'+money(st.perPlaced)+'</span></div>'+
     '<div class="row"><span class="l">Cost per live bird</span><span class="r">'+money(st.perBird)+'</span></div>'+
     '<div class="row"><span class="l">Value lost to deaths</span><span class="r">'+money(st.lostValue)+'</span></div>'+
     '<div class="row"><span class="l">Feed used</span><span class="r">'+kg(st.feedKg)+' kg</span></div>'+
@@ -1203,8 +1213,8 @@ function viewReports(){
   }
 
   html += '<div class="card"><div class="card-h"><h3>Eggs & profit</h3></div>'+
+    '<div class="row"><span class="l">Trays collected</span><span class="r">'+trayText(st.eggTotal)+'</span></div>'+
     '<div class="row"><span class="l">Eggs collected</span><span class="r">'+st.eggTotal.toLocaleString('en-US')+'</span></div>'+
-    '<div class="row"><span class="l">Trays ('+(+S.settings.traySize||30)+' eggs)</span><span class="r">'+trayText(st.eggTotal)+'</span></div>'+
     '<div class="row"><span class="l">Average lay</span><span class="r">'+round(st.avgLay,1)+'%</span></div>'+
     '<div class="row"><span class="l">Egg income</span><span class="r">'+money(st.eggRevenue)+'</span></div>'+
     '<div class="row"><span class="l">Other income</span><span class="r">'+money(st.otherIncome)+'</span></div>'+
@@ -1233,7 +1243,7 @@ function viewSettings(){
   var s = S.settings;
   var html = '<div class="card"><div class="card-h"><h3>Farm</h3></div><form class="form" data-form="settings">'+
     field('text','farmName','Farm name',s.farmName,'e.g. Kuku Farm, Kiambu')+
-    '<div class="f2">'+field('text','currency','Currency',s.currency,'KSh')+field('number','bagKg','Feed bag size (kg)',s.bagKg,'50')+'</div>'+
+    '<div class="f2">'+field('text','currency','Currency',s.currency,'KSh')+field('number','bagKg','Feed bag size (kg)',s.bagKg,'70')+'</div>'+
     '<div class="f2">'+field('number','polWeeks','Point of lay (weeks)',s.polWeeks,'18 for hybrids, 20-24 for kienyeji')+field('number','traySize','Eggs per tray',s.traySize,'30')+'</div>'+
     '<button type="submit" class="btn primary block">Save settings</button>'+
   '</form></div>';
@@ -1283,7 +1293,6 @@ function field(type,name,label,value,hint){
     '<input type="'+type+'" name="'+name+'" value="'+esc(v)+'"'+(type==='number'?' inputmode="decimal" step="any"':'')+'>'+
     (hint?'<span class="hint">'+esc(hint)+'</span>':'')+'</label>';
 }
-
 /* =====================  SHEETS & FORMS  ===================== */
 function openSheet(title, body){
   var bg = $('#sheetBg');
@@ -1305,7 +1314,7 @@ var FIELD_ICONS = {
   date:'\u{1F4C5}', feedType:'\u{1F33E}', qty:'\u{1F522}', unit:'\u2696\uFE0F', price:'\u{1F4B0}',
   count:'\u{1F426}', cause:'\u2753', notes:'\u{1F4DD}', cost:'\u{1F4B0}', amount:'\u{1F4B0}',
   product:'\u{1F48A}', cat:'\u{1F3F7}\uFE0F', dose:'\u{1F4CB}', withdrawal:'\u23F3',
-  collected:'\u{1F95A}', sold:'\u{1F4B5}', broken:'\u{1F95A}', priceUnit:'\u{1F4B0}',
+  collected:'\u{1F95A}', traysCollected:'\u{1F95A}', sold:'\u{1F4B5}', traysSold:'\u{1F4B5}', broken:'\u{1F95A}', priceUnit:'\u{1F4B0}',
   chicksBought:'\u{1F425}', chickCost:'\u{1F4B0}', hatchDate:'\u{1F4C5}', polWeeks:'\u{1F4C6}',
   breed:'\u{1F426}', name:'\u{1F3F7}\uFE0F', farmName:'\u{1F3E1}', currency:'\u{1F4B0}',
   bagKg:'\u2696\uFE0F', traySize:'\u{1F95A}', age:'\u{1F4C6}', route:'\u{1F489}', repeat:'\u{1F501}',
@@ -1414,14 +1423,15 @@ var FORMS = {
     return formHTML('expense', f, 'Add expense');
   },
   egg: function(){
+    var ts = +S.settings.traySize||30;
     var f = [
       fld({k:'date',l:'Date',type:'date',value:todayISO(),required:true}),
-      '<div class="f2">'+fld({k:'collected',l:'Eggs collected',type:'number',value:'',required:true,min:0,step:'1'})+
-        fld({k:'broken',l:'Broken / cracked',type:'number',value:'',min:0,step:'1'})+'</div>',
-      '<div class="f2">'+fld({k:'sold',l:'Eggs sold',type:'number',value:'',min:0,step:'1'})+
-        fld({k:'priceUnit',l:'Price is per',type:'select',options:[{v:'egg',l:'Egg'},{v:'tray',l:'Tray'}],value:'tray'})+'</div>',
+      '<div class="f2">'+fld({k:'traysCollected',l:'Trays collected',type:'number',value:'',required:true,min:0,step:'0.5',hint:'1 tray = '+ts+' eggs'})+
+        fld({k:'broken',l:'Broken / cracked (eggs)',type:'number',value:'',min:0,step:'1'})+'</div>',
+      '<div class="f2">'+fld({k:'traysSold',l:'Trays sold',type:'number',value:'',min:0,step:'0.5'})+
+        fld({k:'priceUnit',l:'Price is per',type:'select',options:[{v:'tray',l:'Tray'},{v:'egg',l:'Egg'}],value:'tray'})+'</div>',
       fld({k:'price',l:'Price ('+S.settings.currency+')',type:'number',value:'',min:0}),
-      '<div class="preview" id="eggPreview">Revenue: —</div>'
+      '<div class="preview" id="eggPreview">Trays × '+ts+' eggs</div>'
     ];
     return formHTML('egg', f, 'Save eggs');
   },
@@ -1453,7 +1463,7 @@ var FORMS = {
     var f = [
       fld({k:'farmName',l:'Farm name',type:'text',value:s.farmName}),
       '<div class="f2">'+fld({k:'currency',l:'Currency',type:'text',value:s.currency})+
-        fld({k:'bagKg',l:'Feed bag (kg)',type:'number',value:s.bagKg,min:1})+'</div>',
+        fld({k:'bagKg',l:'Feed bag (kg)',type:'number',value:s.bagKg,min:1,hint:'70'})+'</div>',
       '<div class="f2">'+fld({k:'polWeeks',l:'Point of lay (wks)',type:'number',value:s.polWeeks,min:1})+
         fld({k:'traySize',l:'Eggs per tray',type:'number',value:s.traySize,min:1})+'</div>'
     ];
@@ -1598,8 +1608,8 @@ function speakScreen(){
     say(ov.length ? 'Chanjo '+ov.length+' zimechelewa.' : 'Chanjo zote ziko sawa.',
           ov.length ? ov.length+' vaccinations overdue.' : 'All vaccinations are up to date.');
   } else if(tab==='eggs'){
-    say('Mayai leo '+st.todayEggs+'. Faida shilingi '+Math.round(st.profit)+'.',
-          'Eggs today: '+st.todayEggs+'. Profit: '+Math.round(st.profit)+' shillings.');
+    say('Mayai leo trei '+trayN(st.todayEggs)+'. Faida shilingi '+Math.round(st.profit)+'.',
+          'Eggs today: '+trayText(st.todayEggs)+'. Profit: '+Math.round(st.profit)+' shillings.');
   } else if(tab==='reports'){
     say('Ripoti. Matumizi shilingi '+Math.round(st.total)+'. Faida shilingi '+Math.round(st.profit)+'.',
           'Report. Spent '+Math.round(st.total)+'. Profit '+Math.round(st.profit)+' shillings.');
@@ -1645,11 +1655,13 @@ function bindFeedPreview(){
 }
 function bindEggPreview(){
   var f = $('form[data-form="egg"]'); if(!f) return;
+  var ts = +S.settings.traySize||30;
   var upd = function(){
-    var d = readForm(f), sold = num(d.sold), p = num(d.price);
-    var per = d.priceUnit==='tray' ? p/(+S.settings.traySize||30) : p;
+    var d = readForm(f), trays = num(d.traysCollected), sold = num(d.traysSold), p = num(d.price);
+    var rev = d.priceUnit==='tray' ? sold*p : sold*ts*p;
     var el = $('#eggPreview', f);
-    if(el) el.textContent = 'Revenue: '+money(sold*per)+'  ·  '+money2(per)+' per egg';
+    if(el) el.textContent = trayText(Math.round(trays*ts))+' collected'+
+      (sold ? ' · '+trayText(Math.round(sold*ts))+' sold' : '')+' · Revenue: '+money(rev);
   };
   $$('input,select', f).forEach(function(el){ el.addEventListener('input', upd); el.addEventListener('change', upd); });
   upd();
@@ -1682,7 +1694,7 @@ function onSubmit(e){
   if(kind==='settings'){
     S.settings.farmName = d.farmName||'';
     S.settings.currency = (d.currency||'KSh').trim()||'KSh';
-    S.settings.bagKg = Math.max(1, num(d.bagKg)||50);
+    S.settings.bagKg = Math.max(1, num(d.bagKg)||70);
     S.settings.polWeeks = Math.max(1, num(d.polWeeks)||18);
     S.settings.traySize = Math.max(1, num(d.traySize)||30);
     save(); closeSheet(); render(); toast('Settings saved');
@@ -1738,12 +1750,15 @@ function onSubmit(e){
     return;
   }
   if(kind==='egg'){
-    var perEgg = d.priceUnit==='tray' ? num(d.price)/(+S.settings.traySize||30) : num(d.price);
-    S.eggs.push({ id:uid(), batchId:b.id, date:d.date||todayISO(), collected:Math.max(0,Math.round(num(d.collected))),
-      broken:Math.max(0,Math.round(num(d.broken))||0), sold:Math.max(0,Math.round(num(d.sold))||0),
-      pricePerEgg:perEgg });
+    var ts = +S.settings.traySize||30;
+    var trays = Math.max(0, num(d.traysCollected));
+    var soldTrays = Math.max(0, num(d.traysSold));
+    var perEgg = d.priceUnit==='tray' ? num(d.price)/ts : num(d.price);
+    S.eggs.push({ id:uid(), batchId:b.id, date:d.date||todayISO(), collected:Math.round(trays*ts),
+      broken:Math.max(0,Math.round(num(d.broken))||0), sold:Math.round(soldTrays*ts),
+      trays:Math.round(trays*100)/100, soldTrays:Math.round(soldTrays*100)/100, pricePerEgg:perEgg });
     save(); closeSheet(); render(); toast('Eggs saved');
-    speak('Mayai yamehifadhiwa. Mayai '+Math.max(0,Math.round(num(d.collected)))+'.','Eggs saved. '+Math.max(0,Math.round(num(d.collected)))+' eggs.');
+    speak('Mayai yamehifadhiwa. Trei '+trayN(Math.round(trays*ts))+'.','Eggs saved. '+trayText(Math.round(trays*ts))+'.');
     return;
   }
   if(kind==='income'){
@@ -2001,9 +2016,10 @@ var CSV_SETS = {
   },
   eggs: function(){
     var b = activeBatch();
-    return [['Date','Collected','Broken','Sold','Price per egg','Revenue']].concat(
+    var ts = +S.settings.traySize||30;
+    return [['Date','Trays collected','Eggs collected','Broken eggs','Trays sold','Eggs sold','Price per egg','Revenue']].concat(
       rowsFor('eggs',b.id).sort(byDateAsc).map(function(e){
-        return [e.date,e.collected,e.broken||0,e.sold||0,round(e.pricePerEgg,2),round((+e.sold||0)*(+e.pricePerEgg||0),2)];
+        return [e.date,round((+e.collected||0)/ts,1),e.collected, e.broken||0,round((+e.sold||0)/ts,1),e.sold||0,round(e.pricePerEgg,2),round((+e.sold||0)*(+e.pricePerEgg||0),2)];
       }));
   }
 };
@@ -2035,7 +2051,7 @@ function describeRow(kind, r){
   if(kind==='vaccines') return (r.name||'Vaccination')+' · '+fmtDate(r.date);
   if(kind==='meds') return (r.product||'Medicine')+' · '+fmtDate(r.date);
   if(kind==='expenses') return (r.cat||'Expense')+' · '+fmtDate(r.date)+' · '+money(r.amount);
-  if(kind==='eggs') return plural(+r.collected||0,'egg')+' collected · '+fmtDate(r.date);
+  if(kind==='eggs') return trayText(+r.collected||0)+' collected · '+fmtDate(r.date);
   if(kind==='incomes') return (r.cat||'Income')+' · '+fmtDate(r.date)+' · '+money(r.amount);
   return fmtDate(r.date);
 }
@@ -2064,6 +2080,7 @@ function boot(){
   var hadData = false;
   try { hadData = !!localStorage.getItem(STORE_KEY); } catch(e) {}
   load();
+  if(migrate()) saveNow();
   if(!hadData && !S.batches.length){ firstRunSeed(); saveNow(); }
   if(!S.activeId && S.batches.length) S.activeId = S.batches[0].id;
   if(S.activeId && !batchById(S.activeId) && S.batches.length) S.activeId = S.batches[0].id;
@@ -2089,12 +2106,11 @@ function boot(){
     }catch(e){}
   }
   window.__kuku = { computeStats:computeStats, ageDays:ageDays, stageOf:stageOf, scheduleFor:scheduleFor, firstRunSeed:firstRunSeed, SEED:SEED,
-    diffDays:diffDays, addDays:addDays, polDate:polDate, weekBars:weekBars, donutSVG:donutSVG,
+    diffDays:diffDays, addDays:addDays, polDate:polDate, weekBars:weekBars, donutSVG:donutSVG, migrate:migrate, trayText:trayText, trayN:trayN,
     get state(){ return S; }, set state(v){ S=v; }, baseState:baseState, mergeState:mergeState, ageLabel:ageLabel, clamp:clamp };
 }
 boot();
 })();
-
 </script>
 </body>
 </html>

@@ -20,10 +20,10 @@ On first run the app opens with the farm's own figures already entered (300 chic
 
 - **Big buttons and pictures** (on by default): one tap per record, large targets, emoji beside every field and every action.
 - **No typing where it can be avoided** — numbers use − / + steppers, feed prices are one-tap chips of prices you used before, dates default to today.
-- **Spoken feedback** — every save is confirmed out loud, and the speaker button in the top bar reads the important numbers on the screen (Swahili voice if the phone has one, otherwise English).
+- **Spoken confirmations** — each save is confirmed out loud (Swahili voice when the phone has one, otherwise English), while the screen shows a short message with an **UNDO**.
 - **Picture confirmations** — deleting or erasing asks with two huge buttons ("Yes, delete" / "No, keep it") instead of a small system dialog, and a 9-second **UNDO** follows every delete.
 
-Both can be switched off in **Settings → Easier to use**.
+Big buttons and pictures are on by default and can be switched off in **Settings → Easier to use**.
 ## What it does
 
 - **Flock & mortality** — number of chicks, live count, every death recorded with date, count, cause and notes; mortality % and cause breakdown.
@@ -31,7 +31,7 @@ Both can be switched off in **Settings → Easier to use**.
 - **Costs** — chicks, feed (bags or kg), vaccines, medication and other expenses, with totals per category, total spend, cost per bird and cost per kg of feed.
 - **Vaccinations** — Kenya / East Africa layer programme pre-loaded (Marek's, Newcastle, Gumboro, Fowl Pox, IB, deworming, killed boosters), due/overdue status and cost per dose. The schedule is editable. Hatchery vaccines such as Marek's are switched off by default so they never show as overdue.
 - **Health** — medication log with withdrawal periods, outbreak alerts when deaths rise, and a brooder/grower care guide.
-- **Eggs & profit** — daily collection, % lay, trays, egg sales, revenue, cost per egg, break-even eggs and profit.
+- **Eggs & profit** — daily collection recorded in **trays** (30 eggs, adjustable), % lay, egg sales, revenue, cost per egg, break-even eggs and profit.
 - **Reports** — charts, category totals, per-bird numbers, CSV exports and a print/PDF summary.
 
 ## Your data
