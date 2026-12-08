@@ -444,10 +444,14 @@ function ageDays(b, atISO){
 function polWeeks(b){ return (+b.polWeeks || +S.settings.polWeeks || 18); }
 function polDate(b){ return addDays(b.hatchDate, polWeeks(b)*7 - 1); }
 function ageLabel(days){
-  var w = Math.floor(days/7), d = days%7;
+  days = Math.max(0, Math.round(+days||0));
   if(days < 14) return days + (days===1?' day':' days');
-  if(d<1) return w + ' weeks';
-  return w + ' wks ' + d + ' d';
+  return Math.floor(days/7) + ' weeks';
+}
+/* Short schedule age: never mixes days and weeks in the same label. */
+function ageSpan(days){
+  days = Math.max(0, Math.round(+days||0));
+  return days < 14 ? 'Day ' + days : 'Week ' + Math.floor(days/7);
 }
 function stageOf(b){
   var w = ageDays(b)/7, pol = polWeeks(b);
@@ -774,12 +778,12 @@ function viewHome(){
   var pct = clamp(days/(pol*7)*100, 0, 100);
   var hero, foot;
   if(st.firstEggDate){
-    hero = '<div class="age">Day '+days+' · '+ageLabel(days)+' · '+esc(stage.name)+' · laying</div>';
+    hero = '<div class="age">'+ageLabel(days)+' old · '+esc(stage.name)+' · laying</div>';
     foot = 'First egg '+fmtDate(st.firstEggDate)+' · '+trayText(st.eggTotal)+' so far · '+round(st.avgLay,1)+'% average lay';
   } else {
-    hero = '<div class="age">Day '+days+' · '+ageLabel(days)+' · '+esc(stage.name)+'</div>';
-    foot = toLay>0 ? 'Point of lay in '+plural(toLay,'day')+' · '+fmtDate(polDate(b))
-                   : 'Point of lay was '+plural(-toLay,'day')+' ago — watch for the first egg';
+    hero = '<div class="age">'+ageLabel(days)+' old · '+esc(stage.name)+'</div>';
+    foot = toLay>0 ? 'Point of lay in '+ageLabel(toLay)+' · '+fmtDate(polDate(b))
+                   : 'Point of lay was '+ageLabel(-toLay)+' ago — watch for the first egg';
   }
   var al = alertsFor(b);
   var next = nextVaccines(b, 3);
@@ -819,7 +823,7 @@ function viewHome(){
       '<ul class="list">'+next.map(function(v){
         var chip = v.status==='overdue' ? '<span class="chip bad">Overdue</span>' : v.status==='due' ? '<span class="chip warn">Due</span>' : '';
         return '<li><div class="li-main"><div class="li-t">'+esc(v.name)+' '+chip+'</div>'+
-          '<div class="li-s">Day '+v.age+' · due '+fmtShort(v.due)+' · '+esc(v.route)+'</div></div>'+
+          '<div class="li-s">'+ageSpan(v.age)+' · due '+fmtShort(v.due)+' · '+esc(v.route)+'</div></div>'+
           '<button class="btn sm primary" data-act="give:'+esc(v.slot)+'">Record</button></li>';
       }).join('')+'</ul></div>';
   }
@@ -902,7 +906,7 @@ function viewFlock(){
     '</div>'+
     '<div class="row" style="margin-top:10px"><span class="l">Breed</span><span class="r">'+esc(b.breed||'—')+'</span></div>'+
     '<div class="row"><span class="l">Hatched / arrived</span><span class="r">'+fmtDate(b.hatchDate)+'</span></div>'+
-    '<div class="row"><span class="l">Age</span><span class="r">'+days+' days · '+ageLabel(days)+'</span></div>'+
+    '<div class="row"><span class="l">Age</span><span class="r">'+ageLabel(days)+'</span></div>'+
     '<div class="row"><span class="l">Stage</span><span class="r">'+esc(stage.name)+'</span></div>'+
     '<div class="row"><span class="l">Point of lay</span><span class="r">'+fmtDate(polDate(b))+'</span></div>'+
     '<div class="row"><span class="l">Chick cost</span><span class="r">'+money(st.chickCost)+'</span></div>'+
@@ -934,7 +938,7 @@ function viewFlock(){
       var age = diffDays(b.hatchDate, d.date)+1;
       return '<li><div class="li-main"><div class="li-t">'+(+d.count===1?'1 bird':d.count+' birds')+
           ' <span class="chip">'+(d.cause||'Unknown')+'</span></div>'+
-          '<div class="li-s">'+fmtDate(d.date)+' · day '+age+(d.notes?' · '+esc(d.notes):'')+'</div></div>'+
+          '<div class="li-s">'+fmtDate(d.date)+' · '+ageSpan(age).toLowerCase()+(d.notes?' · '+esc(d.notes):'')+'</div></div>'+
           '<button class="delx" data-act="del:deaths:'+d.id+'" aria-label="Delete this death record">\u2715</button></li>';
     }).join('')+'</ul>' : '<div class="empty">No deaths recorded. Tap “Record a death” as soon as you find one.</div>')+
   '</div>';
@@ -987,7 +991,7 @@ function viewCosts(){
     '</div>';
     html += '<button class="btn primary block" data-act="tab:health" style="margin-bottom:12px">Go to vaccination schedule</button>';
     html += listHTML('vaccines', b.id, function(v){
-      return {title:v.name, sub:fmtDate(v.date)+' · day '+(v.age||'—')+' · '+esc(v.route||''), right:money(v.cost)};
+      return {title:v.name, sub:fmtDate(v.date)+' · '+ageSpan(v.age||0).toLowerCase()+' · '+esc(v.route||''), right:money(v.cost)};
     }, 'No vaccines recorded yet.');
   }
   if(tab==='med'){
@@ -1070,7 +1074,7 @@ function viewHealth(){
         ? '<button class="btn sm ghost" data-act="del:vaccines:'+v.given.id+'" data-quiet="1">Undo</button>'
         : '<button class="btn sm primary" data-act="give:'+esc(v.slot)+'">Record</button>';
       return '<li><div class="li-main"><div class="li-t">'+esc(v.name)+' '+chip+'</div>'+
-        '<div class="li-s">Day '+v.age+' · '+fmtShort(v.due)+' · '+esc(v.route||'')+'</div>'+
+        '<div class="li-s">'+ageSpan(v.age)+' · '+fmtShort(v.due)+' · '+esc(v.route||'')+'</div>'+
         (v.given && +v.given.cost ? '<div class="li-s">Cost '+money(v.given.cost)+'</div>' : '')+
         '</div>'+right+'</li>';
     }).join('')+'</ul>';
@@ -1448,7 +1452,7 @@ var FORMS = {
     var s = scheduleFor(b).filter(function(v){ return v.slot===slot; })[0];
     if(!s) return '<div class="empty">Vaccination not found.</div>';
     var f = [
-      '<div class="note"><b>'+esc(s.name)+'</b><br>Day '+s.age+' · due '+fmtDate(s.due)+' · '+esc(s.route||'')+
+      '<div class="note"><b>'+esc(s.name)+'</b><br>'+ageSpan(s.age)+' · due '+fmtDate(s.due)+' · '+esc(s.route||'')+
         (s.note?'<br>'+esc(s.note):'')+'</div>',
       fld({k:'date',l:'Date given',type:'date',value:todayISO(),required:true}),
       '<div class="f2">'+fld({k:'doses',l:'Doses / birds',type:'number',value:computeStats(b.id).live,min:0,step:'1'})+
@@ -2107,7 +2111,7 @@ function boot(){
   }
   window.__kuku = { computeStats:computeStats, ageDays:ageDays, stageOf:stageOf, scheduleFor:scheduleFor, firstRunSeed:firstRunSeed, SEED:SEED,
     diffDays:diffDays, addDays:addDays, polDate:polDate, weekBars:weekBars, donutSVG:donutSVG, migrate:migrate, trayText:trayText, trayN:trayN,
-    get state(){ return S; }, set state(v){ S=v; }, baseState:baseState, mergeState:mergeState, ageLabel:ageLabel, clamp:clamp };
+    get state(){ return S; }, set state(v){ S=v; }, baseState:baseState, mergeState:mergeState, ageLabel:ageLabel, ageSpan:ageSpan, clamp:clamp };
 }
 boot();
 })();
