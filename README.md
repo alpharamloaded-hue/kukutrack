@@ -48,7 +48,7 @@ Export a backup regularly: **⋮ → Export backup**. That writes a `.json` file
 
 ## Updating the app
 
-Push a change to `main`; GitHub Pages redeploys automatically. Next time the phone is online, open the app — it refreshes its offline copy. If a new version is cached, bump `CACHE` in `sw.js` so the service worker replaces the old files.
+Push a change to `main`; GitHub Pages redeploys automatically. Pages are network-first, so when the phone has internet the newest build loads on the next open and older cached copies are replaced. A new service worker also reopens the app once by itself. To force it immediately, open **Settings → About → Check for updates** (your records are kept). Bump `CACHE` in `sw.js` for every published change.
 
 ## For developers
 

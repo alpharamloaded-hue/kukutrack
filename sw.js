@@ -1,6 +1,8 @@
 /* KukuTrack service worker — makes the app work fully offline.
-   Bump CACHE when index.html changes so phones pick up the new version. */
-var CACHE = 'kukutrack-v22';
+   Bump CACHE when index.html changes so phones pick up the new version.
+   Pages are network-first: when there is internet the newest build wins,
+   and when there is none the cached copy is used. */
+var CACHE = 'kukutrack-v23';
 var ASSETS = [
   './',
   './index.html',
@@ -13,7 +15,11 @@ var ASSETS = [
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(ASSETS);
+      /* cache:'reload' skips the browser HTTP cache, so a new build is
+         never stored as an old copy. */
+      return c.addAll(ASSETS.map(function (u) {
+        return new Request(u, { cache: 'reload' });
+      }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -32,6 +38,24 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
 
+  /* App pages: try the network first so updates arrive on the next open. */
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req, { cache: 'no-store' }).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (hit) {
+          return hit || caches.match('./index.html') || caches.match('./');
+        });
+      })
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(req).then(function (hit) {
       if (hit) return hit;
@@ -42,8 +66,6 @@ self.addEventListener('fetch', function (e) {
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }
         return res;
-      }).catch(function () {
-        if (req.mode === 'navigate') return caches.match('./index.html');
       });
     })
   );

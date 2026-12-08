@@ -292,7 +292,7 @@ body.simple .card-h h3{font-size:16px}
    All data lives in localStorage on this device. No network, no accounts.
    ========================================================================= */
 
-var APP_VERSION = '1.0.0';
+var APP_VERSION = '1.1.0';
 var STORE_KEY = 'kukutrack.v1';
 
 var CAUSES = ['Disease / outbreak','Heat stress','Cold / chilling','Predator','Crushing / suffocation','Starvation / dehydration','Weak / culled','Sold / removed','Unknown','Other'];
@@ -1292,7 +1292,9 @@ function viewSettings(){
   '</div>';
 
   html += '<div class="card"><div class="card-h"><h3>About</h3></div>'+
-    '<p class="small" style="margin:0">KukuTrack '+APP_VERSION+' — offline layer-flock manager. Your records are stored only on this phone. Export a backup regularly and keep it somewhere safe.</p></div>';
+    '<p class="small" style="margin:0 0 10px">KukuTrack '+APP_VERSION+' — offline layer-flock manager. Your records are stored only on this phone. Export a backup regularly and keep it somewhere safe.</p>'+
+    '<button class="btn ghost block" data-act="app:refresh">Check for updates</button>'+
+  '</div>';
   return html;
 }
 function field(type,name,label,value,hint){
@@ -1784,6 +1786,7 @@ function onClick(e){
   var p = act.split(':');
   var kind = p[0];
 
+  if(kind==='app' && p[1]==='refresh'){ forceRefresh(); return; }
   if(kind==='tab'){ S.ui.tab = p[1]; save(); render(); return; }
   if(kind==='close'){ closeSheet(); return; }
   if(kind==='menu'){ openMenu(); return; }
@@ -1887,7 +1890,8 @@ function aboutHTML(){
   return '<div class="note" style="margin-bottom:10px">KukuTrack '+APP_VERSION+'</div>'+
     '<p class="small">An offline layer-flock manager for small poultry farms. Chicks to point of lay: bird counts, deaths, feed, vaccines, medicine, costs, eggs and profit.</p>'+
     '<p class="small">Your records never leave this phone. Export a backup regularly.</p>'+
-    '<p class="tiny">Works fully offline once installed. Data is stored in this browser — clearing browser data will delete it, so keep backups.</p>';
+    '<p class="tiny">Works fully offline once installed. Data is stored in this browser — clearing browser data will delete it, so keep backups.</p>'+
+    '<button class="btn ghost block" style="margin-top:12px" data-act="app:refresh">Check for updates</button>';
 }
 
 function onChange(e){
@@ -2081,6 +2085,22 @@ function doInstall(){
 }
 
 /* =====================  BOOT  ===================== */
+/* Drops the cached copy and reopens the newest published build. Records in
+   localStorage are not touched. */
+function forceRefresh(){
+  toast('Checking for updates…');
+  var done = function(){ location.replace(location.pathname + '?r=' + Date.now()); };
+  try{
+    var jobs = [];
+    if(navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){
+      return Promise.all(rs.map(function(r){ return r.unregister(); }));
+    }));
+    if(window.caches) jobs.push(caches.keys().then(function(ks){
+      return Promise.all(ks.map(function(k){ return caches.delete(k); }));
+    }));
+    Promise.all(jobs).then(done, done);
+  }catch(e){ done(); }
+}
 function renderReportsIfNeeded(){
   if(S.ui.tab==='reports') render();
 }
@@ -2098,15 +2118,31 @@ function boot(){
     window.__rr = setTimeout(renderReportsIfNeeded, 200);
   });
 
-  if('serviceWorker' in navigator && location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1'){
+  if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
     try{
+      /* A new build takes over automatically and the app reopens itself once,
+         so phones do not stay stuck on an old cached copy. */
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function(){
+        if(!hadController || reloading) return;
+        reloading = true;
+        toast('New version — reopening');
+        setTimeout(function(){ location.reload(); }, 400);
+      });
       navigator.serviceWorker.register('./sw.js').then(function(reg){
+        function checkNow(){ try{ reg.update(); }catch(e){} }
+        checkNow();
+        setInterval(checkNow, 15*60*1000);
+        document.addEventListener('visibilitychange', function(){
+          if(document.visibilityState==='visible') checkNow();
+        });
         reg.addEventListener('updatefound', function(){
           var nw = reg.installing;
           if(!nw) return;
           nw.addEventListener('statechange', function(){
             if(nw.state==='installed' && navigator.serviceWorker.controller){
-              toast('Update ready — close and reopen the app');
+              toast('New version ready');
             }
           });
         });
