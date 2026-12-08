@@ -300,7 +300,7 @@ var FEED_TYPES = ['Chick mash (starter)','Growers mash','Layers mash','Concentra
 var EXPENSE_CATS = ['Labour','Litter / bedding','Transport','Equipment','Water','Electricity','Housing repair','Vet / consultation','Other'];
 var MED_CATS = ['Antibiotic','Coccidiostat','Vitamin / tonic','Dewormer','Disinfectant','Electrolytes','Other'];
 var INCOME_CATS = ['Eggs (bulk)','Spent hens','Manure','Other'];
-var BREEDS = ['Kenbro','KARI Kienyeji','Harco','Bovans Brown','Lohmann Brown','Isa Brown','Sasso','Kuroiler','Local / mixed','Other'];
+var BREEDS = ['Kenchick','Kenbro','KARI Kienyeji','Harco','Bovans Brown','Lohmann Brown','Isa Brown','Sasso','Kuroiler','Local / mixed','Other'];
 
 var DEFAULT_SCHEDULE = [
   {key:'marek',    name:"Marek's disease",            age:1,   route:'Injection (hatchery)', note:'Normally done at the hatchery before the chicks travel. Off by default — switch it on in Settings if your chicks arrive unvaccinated.', defaultOff:true},
@@ -364,7 +364,7 @@ function plural(n, one, many){ return n+' ' + (n===1?one:(many||one+'s')); }
 /* ---------------- state ---------------- */
 function baseState(){
   return {
-    v:2,
+    v:3,
     settings:{ farmName:'', currency:'KSh', bagKg:70, polWeeks:18, traySize:30, lastBackup:null, simple:true, voice:true },
     schedule: DEFAULT_SCHEDULE.map(function(x){ var c={}; for(var k in x) c[k]=x[k]; c.enabled = !x.defaultOff; return c; }),
     batches:[], activeId:null,
@@ -400,15 +400,23 @@ function mergeState(def, src){
 }
 /* One-time fixes for phones that already have records from an older version. */
 function migrate(){
-  var oldDefault = (+S.settings.bagKg === 50);
-  if(!oldDefault && (+S.v||2) >= 2) return false;
-  if(oldDefault) S.settings.bagKg = 70;
-  var perBag = +S.settings.bagKg || 70;
-  (S.feeds||[]).forEach(function(f){
-    if(f.unit==='bags' && +f.bags>0) f.kg = +f.bags * perBag;
-  });
-  S.v = 2;
-  return true;
+  var changed = false, v = +S.v || 1;
+  if(v < 2){
+    if(+S.settings.bagKg === 50) S.settings.bagKg = 70;
+    var perBag = +S.settings.bagKg || 70;
+    (S.feeds||[]).forEach(function(f){
+      if(f.unit==='bags' && +f.bags>0) f.kg = +f.bags * perBag;
+    });
+    S.v = 2; changed = true;
+  }
+  if((+S.v||1) < 3){
+    /* The starting flock has always been Kenchick chicks. */
+    (S.batches||[]).forEach(function(b){
+      if(b.id==='flock-1' && (!b.breed || b.breed==='Other')) b.breed = 'Kenchick';
+    });
+    S.v = 3; changed = true;
+  }
+  return changed;
 }
 var saveTimer=null;
 function save(){
@@ -506,7 +514,7 @@ function nextVaccines(b, n){
    Pre-loaded from the farm's own figures. Only used when the phone
    has no saved data yet, so editing or deleting it is permanent. */
 var SEED = {
-  batch: { id:'flock-1', name:'First flock', breed:'Other', hatchDate:'2026-11-04',
+  batch: { id:'flock-1', name:'First flock', breed:'Kenchick', hatchDate:'2026-11-04',
            chicksBought:300, chickCost:0, polWeeks:18, notes:'Arrived 04 Nov 2026' },
   deaths: [
     { date:'2026-11-10', count:20, cause:'Unknown', notes:'Lost during the first week' }
@@ -1034,6 +1042,7 @@ function viewHealth(){
   var b = activeBatch();
   if(!b) return onboarding();
   var st = computeStats(b.id);
+  var stage = stageOf(b);
   var sch = scheduleFor(b);
   var f = S.ui.vacFilter || 'pending';
   var shown = sch.filter(function(v){
@@ -1091,18 +1100,20 @@ function viewHealth(){
   '</div>';
 
   html += '<div class="card"><div class="card-h"><h3>Care guide</h3></div>'+
+    '<div class="small" style="margin-bottom:8px">Now: <b>'+esc(stage.name)+'</b> · '+ageLabel(ageDays(b))+'</div>'+
     '<div class="mil">'+
-      guideRow('Brooder 0-4 wks', '32-35°C in week 1, drop 2-3°C each week. Water at room temperature, 24h light first 3 days.')+
-      guideRow('Space', 'Chicks 10-12 birds/m², growers 6-8, layers 5-6. Feeders 5cm/bird, drinkers 2cm/bird.')+
+      guideRow('Chicks (0-8 weeks)', 'Keep 32-35°C in week 1, then drop 2-3°C each week. 24h light for the first 3 days. Space 10-12 birds/m². Feed chick mash.', stage.key==='chicks')+
+      guideRow('Growers (8-16 weeks)', 'Space 6-8 birds/m². Move to growers mash as the birds grow. Clean water always.', stage.key==='grower')+
+      guideRow('Pre-lay (16-'+polWeeks(b)+' weeks)', 'Switch to layers mash, add oyster shell or limestone, and provide 1 nest box for every 5 hens.', stage.key==='prelay')+
+      guideRow('Layers ('+polWeeks(b)+'+ weeks)', 'Space 5-6 birds/m². Collect eggs early and keep nests clean. Never sell eggs during a medicine withdrawal.', stage.key==='layer')+
       guideRow('Water', 'Clean water always. Add glucose + electrolytes after transport and after vaccination.')+
       guideRow('Vaccines', 'Vaccinate early morning or evening. Use clean water, no chlorine, and thirst birds 1-2 hours before water vaccination.')+
       guideRow('Coccidiosis', 'Watch for bloody droppings weeks 3-6. Treat with amprolium per vet advice.')+
-      guideRow('Point of lay', 'Switch to layers mash at 16-18 wks, add oyster shell/limestone, provide 1 nest box per 5 hens.')+
     '</div></div>';
   return html;
 }
-function guideRow(t,d){
-  return '<div class="m"><b>'+esc(t)+'</b><div class="d">'+esc(d)+'</div></div>';
+function guideRow(t,d,now){
+  return '<div class="m'+(now?' now':'')+'"><b>'+esc(t)+'</b>'+(now?' <span class="chip warn">Now</span>':'')+'<div class="d">'+esc(d)+'</div></div>';
 }
 function listInner(kind, bid, mapper, emptyText){
   var rows = rowsFor(kind, bid).slice().sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
