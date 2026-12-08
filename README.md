@@ -4,6 +4,10 @@ An offline Android app for managing a layer flock from day-old chicks to point o
 
 **Live site:** https://alpharamloaded-hue.github.io/kukutrack/
 
+## Money first
+
+The home screen starts with **total spent**, then the one-tap cost actions (feed, expense, medicine, vaccine, eggs). The live-bird summary sits lower down because deaths are rare; the app's main job is keeping the money records straight.
+
 ## Install on your phone
 
 1. Open the link above in **Chrome** on the phone.

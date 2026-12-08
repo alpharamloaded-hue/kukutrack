@@ -747,7 +747,7 @@ function batchBar(){
   if(S.batches.length===1){
     var only = S.batches[0];
     return '<div class="singlebar"><span class="sb-name">'+esc(only.name)+'</span>'+
-      '<span class="sb-sub">'+esc(only.breed||'')+(only.chicksBought? ' · '+only.chicksBought+' chicks':'')+'</span></div>';
+      '<span class="sb-sub">'+esc(only.breed||'')+'</span></div>';
   }
   var opts = S.batches.map(function(b){
     return '<option value="'+b.id+'"'+(b.id===S.activeId?' selected':'')+'>'+esc(b.name)+' · '+esc(b.breed||'')+'</option>';
@@ -783,37 +783,19 @@ function viewHome(){
   var st = computeStats(b.id);
   var days = ageDays(b);
   var stage = stageOf(b);
-  var pol = polWeeks(b);
-  var toLay = pol*7 - days;
-  var pct = clamp(days/(pol*7)*100, 0, 100);
-  var hero, foot;
-  if(st.firstEggDate){
-    hero = '<div class="age">'+ageLabel(days)+' old · '+esc(stage.name)+' · laying</div>';
-    foot = 'First egg '+fmtDate(st.firstEggDate)+' · '+trayText(st.eggTotal)+' so far · '+round(st.avgLay,1)+'% average lay';
-  } else {
-    hero = '<div class="age">'+ageLabel(days)+' old · '+esc(stage.name)+'</div>';
-    foot = toLay>0 ? 'Point of lay in '+ageLabel(toLay)+' · '+fmtDate(polDate(b))
-                   : 'Point of lay was '+ageLabel(-toLay)+' ago — watch for the first egg';
-  }
+  var toLay = polWeeks(b)*7 - days;
   var al = alertsFor(b);
   var next = nextVaccines(b, 3);
 
   var html = batchBar() +
-    '<div class="hero" data-act="tab:flock" role="button" aria-label="Open the flock page">'+
-      '<span class="chev">\u203A</span>'+
-      '<div class="num">'+st.live.toLocaleString('en-US')+'<small>live birds</small></div>'+
-      '<div class="age" style="margin-top:6px">'+esc(b.name)+'</div>'+
-      hero+
-      '<div class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
-      '<div class="foot">'+esc(foot)+'</div>'+
-    '</div>'+
+    moneyCard({ label:'Total spent', st:st, act:'tab:costs', aria:'Open costs' }) +
     '<div class="quick">'+
       '<button data-act="add:feed"><span class="ic">\u{1F33E}</span>Add feed</button>'+
-      '<button data-act="add:death"><span class="ic">\u2620\uFE0F</span>Record death</button>'+
-      '<button data-act="tab:health"><span class="ic">\u{1F489}</span>Vaccine</button>'+
+      '<button data-act="add:expense"><span class="ic">\u{1F9FE}</span>Add expense</button>'+
       '<button data-act="add:med"><span class="ic">\u{1F48A}</span>Medicine</button>'+
-      '<button data-act="add:expense"><span class="ic">\u{1F9FE}</span>Expense</button>'+
+      '<button data-act="tab:health"><span class="ic">\u{1F489}</span>Vaccine</button>'+
       '<button data-act="add:egg"><span class="ic">\u{1F95A}</span>Eggs</button>'+
+      '<button data-act="add:death"><span class="ic">\u2620\uFE0F</span>Record death</button>'+
     '</div>';
 
   if(al.length){
@@ -822,11 +804,20 @@ function viewHome(){
     }).join('');
   }
 
-  html += moneyCard({ label:'Total spent', st:st, act:'tab:costs', aria:'Open costs' }) +
-    '<div class="grid g2" style="margin-bottom:12px">'+
-    stat('Cost / live bird', money(st.perBird), st.live+' birds')+
-    stat('Mortality', round(st.mortalityPct,1)+'%', st.dead+' lost')+
-  '</div>';
+  /* Birds are secondary to the money: a compact flock card, not the big hero. */
+  html += '<div class="card" data-act="tab:flock" role="button" aria-label="Open the flock page" style="cursor:pointer">'+
+      '<div class="card-h"><h3>'+esc(b.name)+'</h3><span class="small">Open \u203A</span></div>'+
+      '<div class="grid g3">'+
+        stat('Live birds', st.live.toLocaleString('en-US'))+
+        stat('Died', st.dead.toLocaleString('en-US'), round(st.mortalityPct,1)+'%')+
+        stat('Age', ageLabel(days))+
+      '</div>'+
+      '<div class="row" style="margin-top:10px"><span class="l">Stage</span><span class="r">'+esc(stage.name)+'</span></div>'+
+      (st.firstEggDate
+        ? '<div class="row"><span class="l">Laying since</span><span class="r">'+fmtDate(st.firstEggDate)+' · '+trayText(st.eggTotal)+'</span></div>'
+        : '<div class="row"><span class="l">Point of lay</span><span class="r">'+(toLay>0 ? 'in '+ageLabel(toLay)+' · ' : '')+fmtDate(polDate(b))+'</span></div>')+
+      '<div class="row"><span class="l">Breed</span><span class="r">'+esc(b.breed||'—')+'</span></div>'+
+    '</div>';
 
   if(next.length){
     html += '<div class="card"><div class="card-h"><h3>Next vaccinations</h3><button class="btn sm ghost" data-act="tab:health">All</button></div>'+
@@ -850,7 +841,7 @@ function viewHome(){
     // only shown when more than one flock exists
     var all = computeStats(null);
     html += '<div class="card"><div class="card-h"><h3>All flocks</h3><button class="btn sm ghost" data-act="report:all">Report</button></div>'+
-      '<div class="grid g3">'+stat('Live birds', all.live.toLocaleString('en-US'))+stat('Total spent', money(all.total))+stat('Profit', money(all.profit))+'</div>'+
+      '<div class="grid g3">'+stat('Total spent', money(all.total))+stat('Profit', money(all.profit))+stat('Live birds', all.live.toLocaleString('en-US'))+'</div>'+
     '</div>';
   }
   return html;
