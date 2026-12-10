@@ -32,7 +32,8 @@ Big buttons and pictures are on by default and can be switched off in **Settings
 
 - **Flock & mortality** — number of chicks, live count, every death recorded with date, count, cause and notes; mortality % and cause breakdown.
 - **Age tracking** — one clear age (e.g. **5 weeks 1 day**, or days for very young chicks), growth stage, point-of-lay countdown, milestones and age at first egg.
-- **Costs** — chicks, feed (bags or kg), vaccines, medication and other expenses, with totals per category, total spend, cost per bird and cost per kg of feed.
+- **Costs** — chicks, feed (bags or kg), vaccines, medication and other expenses. The total-cost card lists each category in **KSh** (feed, vaccines, medicines, others), plus total spend and cost per live bird.
+- **Feed guide** — tells the farmer how many **grams per bird per day** at the flock's current age, the **kg for the whole flock**, and how long one 70 kg bag lasts. It updates by itself as the birds grow, when birds die, or when the flock is edited.
 - **Vaccinations** — Kenya / East Africa layer programme pre-loaded (Marek's, Newcastle, Gumboro, Fowl Pox, IB, deworming, killed boosters), due/overdue status and cost per dose. The schedule is editable. Hatchery vaccines such as Marek's are switched off by default so they never show as overdue.
 - **Health** — medication log with withdrawal periods, outbreak alerts when deaths rise, and a stage-by-stage care guide that follows the flock's age.
 - **Eggs & profit** — daily collection recorded in **trays** (30 eggs, adjustable), % lay, egg sales, revenue, cost per egg, break-even eggs and profit.

@@ -80,15 +80,17 @@ body.simple .hero .chev,body.simple .money .chev{width:42px;height:42px;font-siz
 .money .parts{display:flex;height:10px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.2);margin-top:13px}
 .money .parts i{display:block;height:100%}
 .money .parts i+i{box-shadow:-2px 0 0 rgba(0,0,0,.18)}
-.money .leg{display:flex;flex-wrap:wrap;gap:5px 13px;margin-top:9px;font-size:11.5px;opacity:.95}
-.money .leg span{white-space:nowrap}
-.money .leg b{font-weight:800}
+.money .costs{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.money .cr{display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:1.3}
+.money .cr .cl{flex:1;font-weight:600;opacity:.96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.money .cr .cv{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.money .cr .cp{font-weight:700;opacity:.75;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .money .dot{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 body.simple .money .v{font-size:44px}
 body.simple .money .k{font-size:12px}
 body.simple .money .sub{font-size:14px}
-body.simple .money .leg{font-size:12.5px}
+body.simple .money .cr{font-size:13.5px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 15px;border-radius:12px;font-weight:700;font-size:15px;background:#eef1ec;color:var(--ink);border:1px solid transparent}
 .btn:active{transform:translateY(1px)}
 .btn.primary{background:var(--green);color:#fff}
@@ -292,7 +294,7 @@ body.simple .card-h h3{font-size:16px}
    All data lives in localStorage on this device. No network, no accounts.
    ========================================================================= */
 
-var APP_VERSION = '1.1.0';
+var APP_VERSION = '1.2.0';
 var STORE_KEY = 'kukutrack.v1';
 
 var CAUSES = ['Disease / outbreak','Heat stress','Cold / chilling','Predator','Crushing / suffocation','Starvation / dehydration','Weak / culled','Sold / removed','Unknown','Other'];
@@ -469,6 +471,33 @@ function stageOf(b){
   if(w < 16) return {name:'Growers', key:'grower', pct:(w-8)/8};
   if(w < pol) return {name:'Pre-lay (pullet)', key:'prelay', pct:(w-16)/Math.max(1,pol-16)};
   return {name:'Layers', key:'layer', pct:1};
+}
+/* ---------------- feeding guide ---------------- */
+/* Grams of mash per bird per day for hybrid layers (Kenchick, Kenbro and
+   similar), at the start of each week of age. Values are blended across the
+   week so the guide moves a little every day instead of jumping. */
+var FEED_GRAMS_BY_WEEK = [0,12,18,24,30,36,42,48,54,58,62,66,70,74,78,82,86,92,98,104,110];
+function feedPerBird(b){
+  var w = (Math.max(1, ageDays(b)) - 1) / 7; /* weeks since hatch, day 1 = 0 */
+  var i = Math.floor(w);
+  if(i >= FEED_GRAMS_BY_WEEK.length - 1) return 115;
+  var a = FEED_GRAMS_BY_WEEK[i+1];
+  var z = FEED_GRAMS_BY_WEEK[i+2];
+  if(z == null) z = 115;
+  return Math.round(a + (z - a) * (w - i));
+}
+/* What the whole flock should eat today, and how long one bag lasts. */
+function feedPlan(b, live){
+  if(live==null) live = computeStats(b.id).live;
+  live = Math.max(0, +live||0);
+  var stg = stageOf(b);
+  var g = feedPerBird(b);
+  var totalKg = Math.ceil(g * live / 100) / 10; /* round up to 0.1 kg */
+  var bagKg = +S.settings.bagKg || 70;
+  var bagDays = totalKg > 0 ? Math.max(1, Math.round(bagKg / totalKg)) : 0;
+  var feedType = stg.key==='chicks' ? 'Chick mash' : stg.key==='grower' ? 'Growers mash' : 'Layers mash';
+  return { g:g, kg:totalKg, bagKg:bagKg, bagDays:bagDays, feedType:feedType,
+           stage:stg.name, ageDays:ageDays(b) };
 }
 function milestones(b){
   var pol = polWeeks(b);
@@ -796,7 +825,8 @@ function viewHome(){
       '<button data-act="tab:health"><span class="ic">\u{1F489}</span>Vaccine</button>'+
       '<button data-act="add:egg"><span class="ic">\u{1F95A}</span>Eggs</button>'+
       '<button data-act="add:death"><span class="ic">\u2620\uFE0F</span>Record death</button>'+
-    '</div>';
+    '</div>'+
+    feedCard(b, st);
 
   if(al.length){
     html += al.map(function(a){
@@ -854,26 +884,43 @@ function moneyCard(o){
     {v:+st.chickCost||0, l:'Chicks',   c:'#93c5fd'},
     {v:+st.feedCost||0,  l:'Feed',     c:'#fbbf24'},
     {v:+st.vacCost||0,   l:'Vaccines', c:'#86efac'},
-    {v:+st.medCost||0,   l:'Meds',     c:'#fca5a5'},
-    {v:+st.otherCost||0, l:'Other',    c:'#cbd5e1'}
+    {v:+st.medCost||0,   l:'Medicines',c:'#fca5a5'},
+    {v:+st.otherCost||0, l:'Others',   c:'#cbd5e1'}
   ].filter(function(x){ return x.v>0; });
   var parts = cats.map(function(x){
     return '<i style="width:'+(x.v/total*100).toFixed(2)+'%;background:'+x.c+'"></i>';
   }).join('');
-  var legend = (o.legend===false || !cats.length) ? '' :
-    '<div class="leg">'+cats.map(function(x){
-      return '<span><i class="dot" style="background:'+x.c+'"></i>'+x.l+' <b>'+Math.round(x.v/total*100)+'%</b></span>';
+  var list = (o.legend===false || !cats.length) ? '' :
+    '<div class="costs">'+cats.map(function(x){
+      return '<div class="cr"><i class="dot" style="background:'+x.c+'"></i>'+
+        '<span class="cl">'+x.l+':</span>'+
+        '<span class="cv">'+money(x.v)+'</span>'+
+        '<span class="cp">'+Math.round(x.v/total*100)+'%</span></div>';
     }).join('')+'</div>';
   var inner =
     '<div class="k">'+esc(o.label||'Total spent')+'</div>'+
     '<div class="v">'+money(st.total)+'</div>'+
     '<div class="sub">'+money(st.perBird)+' for each of '+st.live.toLocaleString('en-US')+' live birds</div>'+
-    (cats.length ? '<div class="parts">'+parts+'</div>'+legend : '');
+    (cats.length ? '<div class="parts">'+parts+'</div>'+list : '');
   if(o.act){
     return '<button class="money" data-act="'+esc(o.act)+'" aria-label="'+esc(o.aria||'Open costs')+'">'+
       '<span class="chev">\u203A</span>'+inner+'</button>';
   }
   return '<div class="money">'+inner+'</div>';
+}
+/* How much to feed today: per bird and for the whole flock. Recomputed from
+   the flock's age and live count every time the screen is drawn. */
+function feedCard(b, st){
+  var p = feedPlan(b, st.live);
+  return '<div class="card">'+
+    '<div class="card-h"><h3>Feed today</h3><span class="chip info">'+esc(p.feedType)+'</span></div>'+
+    '<div class="grid g2">'+
+      stat('Each bird', p.g+' g', 'per day')+
+      stat('Whole flock', kg(p.kg)+' kg', 'per day')+
+    '</div>'+
+    (p.kg>0 ? '<div class="row" style="margin-top:10px"><span class="l">One '+p.bagKg+' kg bag lasts</span><span class="r">'+(p.bagDays===1?'about 1 day':'about '+p.bagDays+' days')+'</span></div>' : '')+
+    '<p class="small" style="margin:8px 0 0">Guide only. If feed is left over, give a little less.</p>'+
+  '</div>';
 }
 function recentActivity(bid, n){
   var out = [];
@@ -956,15 +1003,6 @@ function viewCosts(){
 
   var html = batchBar();
   html += moneyCard({ label:'Spent on '+b.name, st:st, legend:true });
-
-  html += '<div class="card"><div class="card-h"><h3>Where it went</h3></div>'+
-    '<div class="row"><span class="l"><i class="dot" style="background:#93c5fd"></i>Chicks</span><span class="r">'+money(st.chickCost)+'</span></div>'+
-    '<div class="row"><span class="l"><i class="dot" style="background:#fbbf24"></i>Feeds</span><span class="r">'+money(st.feedCost)+'</span></div>'+
-    '<div class="row"><span class="l"><i class="dot" style="background:#86efac"></i>Vaccines</span><span class="r">'+money(st.vacCost)+'</span></div>'+
-    '<div class="row"><span class="l"><i class="dot" style="background:#fca5a5"></i>Medication</span><span class="r">'+money(st.medCost)+'</span></div>'+
-    '<div class="row"><span class="l"><i class="dot" style="background:#cbd5e1"></i>Other</span><span class="r">'+money(st.otherCost)+'</span></div>'+
-    '<div class="row"><span class="l">Cost per live bird</span><span class="r">'+money(st.perBird)+'</span></div>'+
-  '</div>';
 
   html += '<div class="seg">'+
     ['feed|Feed','vac|Vaccines','med|Medication','other|Other'].map(function(x){
@@ -1401,6 +1439,11 @@ var FORMS = {
       last = rows.length ? rows[rows.length-1] : null;
     }
     var f = [
+      (function(){
+        if(!b) return '';
+        var plan = feedPlan(b, computeStats(b.id).live);
+        return '<div class="note" style="margin-bottom:10px">Today\u2019s guide: <b>'+plan.g+' g</b> per bird \u00B7 <b>'+kg(plan.kg)+' kg</b> for '+computeStats(b.id).live+' birds.</div>';
+      })()+
       fld({k:'date',l:'Date',type:'date',value:todayISO(),required:true}),
       fld({k:'feedType',l:'Feed type',type:'select',options:FEED_TYPES,value:last?(last.feedType||'Layers mash'):'Layers mash'}),
       '<div class="f2">'+fld({k:'qty',l:'Quantity',type:'number',value:'',required:true,min:0,hint:'bags or kg'})+
@@ -2117,6 +2160,14 @@ function boot(){
     if(S.ui.tab==='reports') clearTimeout(window.__rr);
     window.__rr = setTimeout(renderReportsIfNeeded, 200);
   });
+  /* Feeding advice changes with age: redraw once when the date rolls over. */
+  var bootDay = todayISO();
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState==='visible' && todayISO()!==bootDay){
+      bootDay = todayISO();
+      render();
+    }
+  });
 
   if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
     try{
@@ -2151,7 +2202,8 @@ function boot(){
   }
   window.__kuku = { computeStats:computeStats, ageDays:ageDays, stageOf:stageOf, scheduleFor:scheduleFor, firstRunSeed:firstRunSeed, SEED:SEED,
     diffDays:diffDays, addDays:addDays, polDate:polDate, weekBars:weekBars, donutSVG:donutSVG, migrate:migrate, trayText:trayText, trayN:trayN,
-    get state(){ return S; }, set state(v){ S=v; }, baseState:baseState, mergeState:mergeState, ageLabel:ageLabel, ageSpan:ageSpan, clamp:clamp };
+    get state(){ return S; }, set state(v){ S=v; }, baseState:baseState, mergeState:mergeState, ageLabel:ageLabel, ageSpan:ageSpan, clamp:clamp,
+    feedPlan:feedPlan, feedPerBird:feedPerBird };
 }
 boot();
 })();

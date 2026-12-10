@@ -2,7 +2,7 @@
    Bump CACHE when index.html changes so phones pick up the new version.
    Pages are network-first: when there is internet the newest build wins,
    and when there is none the cached copy is used. */
-var CACHE = 'kukutrack-v23';
+var CACHE = 'kukutrack-v24';
 var ASSETS = [
   './',
   './index.html',
