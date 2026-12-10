@@ -1,13 +1,13 @@
 {
-  "name": "KukuTrack — Layer Flock Manager",
+  "name": "KukuTrack — Poultry Farm Tracker",
   "short_name": "KukuTrack",
-  "description": "Offline layers management: chicks to point of lay — birds, deaths, feed, vaccines, costs, eggs and profit.",
+  "description": "Offline poultry farm tracker: live birds, deaths, feed, vaccines, costs and eggs — for Kenyan farmers.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f5f6f2",
-  "theme_color": "#14532d",
+  "background_color": "#FAF8F3",
+  "theme_color": "#1F5E3B",
   "lang": "en",
   "categories": ["productivity", "business", "utilities"],
   "icons": [

@@ -3,259 +3,291 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14532d">
-<title>KukuTrack — Layer Flock Manager</title>
+<meta name="theme-color" content="#1F5E3B">
+<title>KukuTrack — Poultry Farm Tracker</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="Offline layers management: chicks to point of lay, mortality, feed, vaccines, costs and eggs.">
+<meta name="description" content="Offline poultry farm tracker: live birds, deaths, feed, vaccines, costs and eggs — for Kenyan farmers.">
 <style>
 :root{
-  --green:#166534; --green-d:#14532d; --green-l:#dcfce7;
-  --amber:#b45309; --amber-l:#fef3c7;
-  --bg:#f5f6f2; --card:#fff; --ink:#12211a; --muted:#5b6b62;
-  --line:#e3e7e1; --red:#b91c1c; --red-l:#fee2e2; --blue:#1d4ed8;
-  --r:14px; --shadow:0 1px 2px rgba(18,33,26,.06),0 6px 18px rgba(18,33,26,.05);
-  --nav-h:62px;
+  --green:#1F5E3B; --green-d:#17492D; --green-l:#DCFCE7;
+  --amber:#D97706; --amber-l:#FEF3C7;
+  --bg:#FAF8F3; --card:#fff; --ink:#1C231D; --muted:#5A635B;
+  --line:#E5E0D5; --red:#B91C1C; --red-l:#FEE2E2; --blue:#1D4ED8;
+  --r:18px; --shadow:0 1px 2px rgba(28,35,29,.04),0 8px 24px rgba(28,35,29,.045);
+  --nav-h:66px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
   background:var(--bg);color:var(--ink);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;
-  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 74px);
+  font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 86px);
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.01em}
-h2{font-size:19px}h3{font-size:16px}
+h2{font-size:20px}h3{font-size:16px}
 a{color:var(--green)}
 .small{font-size:13px;color:var(--muted)}
 .tiny{font-size:12px;color:var(--muted)}
 .b{font-weight:700}
 .mono{font-variant-numeric:tabular-nums}
-.appbar{position:sticky;top:0;z-index:30;background:var(--green-d);color:#fff;
-  padding:calc(9px + env(safe-area-inset-top)) 14px 9px;display:flex;align-items:center;gap:10px}
+/* ---------- top bar: white, logo left, actions right ---------- */
+.appbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);color:var(--ink);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(10px);
+  padding:calc(7px + env(safe-area-inset-top)) 12px 7px;display:flex;align-items:center;gap:10px;min-height:56px}
+.appbar .logo{width:38px;height:38px;flex:none;border-radius:12px;box-shadow:0 2px 8px rgba(23,73,45,.18)}
 .appbar .brand{font-weight:800;font-size:18px;letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px;flex:1;min-width:0}
-.appbar .brand span{font-weight:500;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.icon-btn{color:#fff;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;line-height:1;background:rgba(255,255,255,.12)}
-.icon-btn:active{background:rgba(255,255,255,.25)}
-main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.appbar .brand span{font-weight:500;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{color:var(--ink);width:44px;height:44px;border-radius:13px;display:grid;place-items:center;line-height:1;background:#F2EFE6;flex:none}
+.icon-btn:active{background:#E5E0D5}
+.icon-btn svg{width:21px;height:21px}
+main{padding:16px 13px 6px;max-width:660px;margin:0 auto}
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
 .card.flush{padding:0;overflow:hidden}
-.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.card-h h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-h h3{font-size:15px;font-weight:800;color:var(--ink)}
+.card-h .small{white-space:nowrap}
+.section-k{font-size:13px;font-weight:600;color:var(--muted)}
 .grid{display:grid;gap:10px}
 .g2{grid-template-columns:1fr 1fr}
 .g3{grid-template-columns:repeat(3,1fr)}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px}
-.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
-.stat .v{font-size:19px;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
-.stat .s{font-size:11px;color:var(--muted)}
-.hero{background:linear-gradient(160deg,#166534,#14532d);color:#fff;border:0;border-radius:18px;padding:16px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.06)}
+.stat{background:#FAF8F3;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat .k{font-size:11.5px;letter-spacing:.02em;color:var(--muted);font-weight:600}
+.stat .v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
+.stat .s{font-size:11.5px;color:var(--muted);margin-top:1px}
+/* ---------- flock hero (used on flock page) ---------- */
+.hero{background:linear-gradient(160deg,#1F5E3B,#17492D);color:#fff;border:0;border-radius:20px;padding:18px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.07)}
 .hero .num{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .hero .num small{font-size:14px;font-weight:600;opacity:.8;margin-left:6px;letter-spacing:0}
-.hero .age{font-size:15px;font-weight:600;margin-top:4px;opacity:.95}
-.hero .foot{font-size:12px;opacity:.8;margin-top:8px}
-.hero .chev,.money .chev{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;
+.hero .age{font-size:15px;font-weight:600;margin-top:5px;opacity:.95}
+.hero .foot{font-size:12px;opacity:.82;margin-top:8px}
+.hero .chev{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;
   background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);
   display:grid;place-items:center;font-size:24px;font-weight:700;line-height:1;padding-bottom:3px}
-.hero:active .chev,.money:active .chev{background:rgba(255,255,255,.34)}
-body.simple .hero .chev,body.simple .money .chev{width:42px;height:42px;font-size:27px}
-.bar{height:7px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;background:#fbbf24;border-radius:99px;transition:width .4s ease}
+.hero:active .chev{background:rgba(255,255,255,.34)}
+.bar{height:8px;background:rgba(255,255,255,.24);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:#FBBF24;border-radius:99px;transition:width .4s ease}
 /* ---------- money card: the total, impossible to miss ---------- */
-.money{display:block;width:100%;text-align:left;font:inherit;color:#fff;border:0;border-radius:18px;
-  padding:16px;margin-bottom:12px;position:relative;overflow:hidden;
-  background:linear-gradient(160deg,#92400e,#78350f);box-shadow:0 6px 18px rgba(120,53,15,.22)}
-.money:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.07)}
-.money .k{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.82}
-.money .v{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.03em;margin-top:5px;
-  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.money .v small{font-size:14px;font-weight:700;opacity:.8;margin-left:6px;letter-spacing:0}
-.money .sub{font-size:13px;font-weight:600;opacity:.92;margin-top:6px}
-.money .parts{display:flex;height:10px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.2);margin-top:13px}
+.money{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:20px;
+  padding:18px;margin-bottom:14px;position:relative;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.money:after{content:"";position:absolute;right:-46px;top:-56px;width:170px;height:170px;border-radius:50%;background:rgba(31,94,59,.05)}
+.money .k{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);position:relative}
+.money .v{font-size:42px;font-weight:800;line-height:1;letter-spacing:-.03em;margin-top:5px;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;position:relative}
+.money .v small{font-size:14px;font-weight:700;opacity:.65;margin-left:6px;letter-spacing:0}
+.money .sub{font-size:13.5px;font-weight:600;color:var(--muted);margin-top:7px;position:relative}
+.money .parts{display:flex;height:9px;border-radius:99px;overflow:hidden;background:#F2EFE6;margin-top:14px;position:relative}
 .money .parts i{display:block;height:100%}
-.money .parts i+i{box-shadow:-2px 0 0 rgba(0,0,0,.18)}
-.money .costs{margin-top:10px;display:flex;flex-direction:column;gap:5px}
-.money .cr{display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:1.3}
-.money .cr .cl{flex:1;font-weight:600;opacity:.96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.money .cr .cv{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.money .cr .cp{font-weight:700;opacity:.75;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
-.money .dot{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
-body.simple .money .v{font-size:44px}
-body.simple .money .k{font-size:12px}
-body.simple .money .sub{font-size:14px}
-body.simple .money .cr{font-size:13.5px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 15px;border-radius:12px;font-weight:700;font-size:15px;background:#eef1ec;color:var(--ink);border:1px solid transparent}
+.money .parts i+i{box-shadow:-2px 0 0 rgba(255,255,255,.7)}
+.money .costs{margin-top:8px;display:flex;flex-direction:column;position:relative}
+.money .cr{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.35;padding:9px 0;border-bottom:1px solid var(--line)}
+.money .cr:last-child{border-bottom:0;padding-bottom:0}
+.money .cr .cl{flex:1;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.money .cr .cv{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.money .cr .cp{font-weight:700;opacity:.8;min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:1px;vertical-align:1px;flex:none}
+.money .chev{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;
+  background:#F2EFE6;display:grid;place-items:center;font-size:24px;font-weight:700;line-height:1;padding-bottom:3px;color:var(--muted)}
+.money:active .chev{background:#E5E0D5}
+body.simple .money .v{font-size:46px}
+body.simple .money .k{font-size:14px}
+body.simple .money .sub{font-size:15px}
+body.simple .money .cr{font-size:15px}
+/* ---------- money in / profit tiles ---------- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.duo .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow)}
+.duo .k{font-size:12px;font-weight:600;color:var(--muted)}
+.duo .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:3px;letter-spacing:-.02em}
+.duo .v.good{color:var(--green)} .duo .v.bad{color:var(--red)}
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 16px;border-radius:13px;font-weight:700;font-size:15px;background:#F2EFE6;color:var(--ink);border:1px solid transparent;min-height:48px}
 .btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--green);color:#fff}
+.btn.primary{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(31,94,59,.18)}
 .btn.amber{background:var(--amber);color:#fff}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.ghost{background:#FAF8F3;border:1px solid var(--line);color:var(--ink)}
 .btn.danger{background:var(--red-l);color:var(--red)}
-.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:11px;min-height:40px}
 .btn.block{display:flex;width:100%}
-.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.quick button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:var(--shadow)}
-.quick button .ic{font-size:19px;line-height:1}
-.quick button:active{background:#eef1ec}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:#eef1ec;color:var(--muted);white-space:nowrap}
+.btn .ic{font-size:19px;line-height:1}
+/* ---------- quick actions: two big columns ---------- */
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.quick button{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px 8px;font-size:13.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--shadow);min-height:72px;color:var(--ink)}
+.quick button .ic{font-size:23px;line-height:1}
+.quick button:active{background:#F2EFE6}
+.quick button.main{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 6px 16px rgba(31,94,59,.24)}
+.quick button.main .ic{filter:none}
+/* ---------- pills, chips, segmented ---------- */
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:#F2EFE6;color:var(--muted);white-space:nowrap}
 .chip.ok{background:var(--green-l);color:#166534}
 .chip.warn{background:var(--amber-l);color:#92400e}
 .chip.bad{background:var(--red-l);color:var(--red)}
-.chip.info{background:#e0e7ff;color:var(--blue)}
-.batchbar{display:flex;gap:8px;margin-bottom:12px;align-items:center}
-.batchbar select{flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;box-shadow:var(--shadow)}
-.singlebar{display:flex;align-items:baseline;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow)}
+.chip.info{background:#E0E7FF;color:var(--blue)}
+.seg{display:flex;gap:4px;background:#F2EFE6;padding:4px;border-radius:13px;margin-bottom:14px;overflow:auto}
+.seg button{flex:1;padding:9px 7px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;min-height:42px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* ---------- flock switcher ---------- */
+.batchbar{display:flex;gap:8px;margin-bottom:14px;align-items:center}
+.batchbar select{flex:1;padding:11px 13px;border-radius:13px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;box-shadow:var(--shadow)}
+.singlebar{display:flex;align-items:baseline;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 13px;margin-bottom:14px;box-shadow:var(--shadow)}
 .singlebar .sb-name{font-weight:800;font-size:15px}
 .singlebar .sb-sub{font-size:12px;color:var(--muted)}
-.batchbar .add{width:44px;height:44px;border-radius:12px;background:var(--green);color:#fff;font-size:22px;display:grid;place-items:center;flex:none}
-.seg{display:flex;gap:4px;background:#e9ece6;padding:4px;border-radius:12px;margin-bottom:12px;overflow:auto}
-.seg button{flex:1;padding:8px 6px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.batchbar .add{width:46px;height:46px;border-radius:13px;background:var(--green);color:#fff;font-size:22px;display:grid;place-items:center;flex:none}
+/* ---------- progress ---------- */
+.progress{height:14px;border-radius:99px;background:#F2EFE6;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .4s ease}
+.progress-row{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-top:14px}
+/* ---------- lists ---------- */
 .list{list-style:none;margin:0;padding:0}
-.list li{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-bottom:1px solid var(--line)}
+.list li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid var(--line);min-height:60px}
 .list li:last-child{border-bottom:0}
 .list .li-main{flex:1;min-width:0}
-.list .li-t{font-weight:600;font-size:14.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.list .li-s{font-size:12px;color:var(--muted);margin-top:1px}
-.list .li-r{font-weight:800;font-size:14.5px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.delx{width:30px;height:30px;min-width:30px;border-radius:9px;display:grid;place-items:center;color:#aab5ad;font-size:14px;line-height:1;background:transparent;margin-left:2px}
-.delx:active{background:#fee2e2;color:#b91c1c}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.list .li-t{font-weight:600;font-size:15px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.list .li-s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.list .li-r{font-weight:800;font-size:15px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.delx{width:36px;height:36px;min-width:36px;border-radius:10px;display:grid;place-items:center;color:#B0B8B1;font-size:14px;line-height:1;background:transparent;margin-left:2px;align-self:center}
+.delx:active{background:var(--red-l);color:var(--red)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
 .row:last-child{border-bottom:0}
 .row .l{font-size:14px;color:var(--muted)}
-.row .r{font-weight:700;font-variant-numeric:tabular-nums;font-size:14.5px}
-.row.total{border-top:2px solid var(--ink);border-bottom:0;margin-top:4px;padding-top:10px}
+.row .r{font-weight:700;font-variant-numeric:tabular-nums;font-size:14.5px;text-align:right}
+.row.total{border-top:2px solid var(--ink);border-bottom:0;margin-top:4px;padding-top:11px}
 .row.total .l{font-weight:800;color:var(--ink);font-size:15px}
 .row.total .r{font-size:18px}
-.empty{padding:22px 12px;text-align:center;color:var(--muted);font-size:14px}
-.alert{display:flex;gap:10px;padding:11px 12px;border-radius:12px;margin-bottom:8px;font-size:13.5px;border:1px solid}
-.alert .ic{font-size:17px;line-height:1.2}
+.empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:14px}
+/* ---------- alerts ---------- */
+.alert{display:flex;gap:10px;padding:12px 13px;border-radius:14px;margin-bottom:10px;font-size:13.5px;border:1px solid}
+.alert .ic{font-size:18px;line-height:1.2}
 .alert .t{font-weight:700;margin-bottom:1px}
-.alert.warn{background:var(--amber-l);border-color:#fde68a;color:#7c2d12}
-.alert.bad{background:var(--red-l);border-color:#fecaca;color:#7f1d1d}
-.alert.info{background:#eef2ff;border-color:#e0e7ff;color:#1e3a8a}
-.bars{display:flex;flex-direction:column;gap:7px}
+.alert.warn{background:var(--amber-l);border-color:#FDE68A;color:#7C2D12}
+.alert.bad{background:var(--red-l);border-color:#FECACA;color:#7F1D1D}
+.alert.info{background:#EEF2FF;border-color:#E0E7FF;color:#1E3A8A}
+/* ---------- charts & timeline ---------- */
+.bars{display:flex;flex-direction:column;gap:8px}
 .brow{display:grid;grid-template-columns:104px 1fr 62px;align-items:center;gap:8px;font-size:12.5px}
-.brow .tr{height:10px;background:#eef1ec;border-radius:99px;overflow:hidden}
+.brow .tr{height:10px;background:#F2EFE6;border-radius:99px;overflow:hidden}
 .brow .tr i{display:block;height:100%;border-radius:99px;background:var(--green)}
 .brow .vl{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .donut-wrap{display:flex;gap:14px;align-items:center}
 .donut{width:112px;height:112px;flex:none}
-.legend{font-size:12.5px;display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.legend{font-size:12.5px;display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
 .legend div{display:flex;align-items:center;gap:7px}
-.dot{width:10px;height:10px;border-radius:3px;flex:none}
+.legend .dot{width:10px;height:10px;border-radius:3px}
 .dbarrow{display:flex;align-items:flex-end;gap:4px;height:70px;padding-top:6px}
-.dbar{flex:1;background:#bbf7d0;border-radius:4px 4px 0 0;min-height:2px;position:relative}
-.dbar.bad{background:#fecaca}
+.dbar{flex:1;background:#BBF7D0;border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.dbar.bad{background:#FECACA}
 .dbar span{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:9.5px;color:var(--muted);font-weight:700}
 .mil{position:relative;padding-left:20px}
 .mil:before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;background:var(--line)}
-.mil .m{position:relative;padding:5px 0;font-size:13.5px}
-.mil .m:before{content:"";position:absolute;left:-20px;top:11px;width:10px;height:10px;border-radius:50%;background:#cbd5c8;border:2px solid var(--card)}
+.mil .m{position:relative;padding:6px 0;font-size:13.5px}
+.mil .m:before{content:"";position:absolute;left:-20px;top:12px;width:10px;height:10px;border-radius:50%;background:#CBD5C8;border:2px solid var(--card)}
 .mil .m.done:before{background:var(--green)}
 .mil .m.now:before{background:var(--amber);box-shadow:0 0 0 3px var(--amber-l)}
 .mil .m b{font-weight:700}
 .mil .m .d{color:var(--muted);font-size:12px}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
-.tbl th,.tbl td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.tbl th,.tbl td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
 .tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
 /* ---------- tab bar ---------- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;
-  background:rgba(255,255,255,.97);border-top:1px solid var(--line);
-  padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(8px)}
-.tabbar button{flex:1;height:var(--nav-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;color:#8a978f}
-.tabbar button .ic{font-size:20px;line-height:1;filter:grayscale(1);opacity:.7}
+  background:rgba(255,255,255,.98);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(10px);box-shadow:0 -4px 16px rgba(28,35,29,.04)}
+.tabbar button{flex:1;height:var(--nav-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:700;color:#8A978F}
+.tabbar button .ic{width:28px;height:28px;display:block}
+.tabbar button:not(.on) .ic{opacity:.62;filter:grayscale(1)}
 .tabbar button.on{color:var(--green)}
-.tabbar button.on .ic{filter:none;opacity:1}
-/* ---------- floating add-feed button ---------- */
-.fab{position:fixed;right:14px;bottom:calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));z-index:45;
-  display:flex;align-items:center;gap:8px;height:52px;padding:0 20px 0 16px;border-radius:26px;
+.tabbar button.on .ic{opacity:1;filter:none}
+/* ---------- floating add-feed pill ---------- */
+.fab{position:fixed;left:50%;bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom));z-index:45;
+  transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;height:52px;padding:0 22px 0 17px;border-radius:26px;
   background:var(--green);color:#fff;font-size:16px;font-weight:800;border:0;
-  box-shadow:0 8px 22px rgba(20,83,45,.45),0 2px 6px rgba(0,0,0,.16)}
-.fab:active{transform:translateY(1px);box-shadow:0 4px 12px rgba(20,83,45,.4)}
+  box-shadow:0 8px 22px rgba(23,73,45,.38),0 2px 6px rgba(0,0,0,.14);white-space:nowrap}
+.fab:active{transform:translateX(-50%) translateY(1px);box-shadow:0 4px 12px rgba(23,73,45,.34)}
 .fab .ic{font-size:20px;line-height:1}
-@media (min-width:700px){ .fab{right:calc(50vw - 320px + 14px)} }
 /* ---------- sheet ---------- */
-.sheet-bg{position:fixed;inset:0;background:rgba(10,20,14,.45);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,20,14,.48);z-index:60;display:none;align-items:flex-end;justify-content:center}
 .sheet-bg.open{display:flex}
-.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;
-  border-radius:20px 20px 0 0;padding:6px 16px calc(20px + env(safe-area-inset-bottom));
-  animation:up .22s ease}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:93vh;overflow:auto;
+  border-radius:22px 22px 0 0;padding:6px 16px calc(22px + env(safe-area-inset-bottom));
+  animation:up .22s ease;border:1px solid var(--line);border-bottom:0}
 @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
-.sheet-h{position:sticky;top:0;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 8px;border-bottom:1px solid var(--line);margin-bottom:12px;z-index:2}
-.sheet-h h3{font-size:17px}
-.sheet-close{width:34px;height:34px;border-radius:50%;background:#eef1ec;font-size:17px;display:grid;place-items:center;color:var(--muted)}
-.form{display:flex;flex-direction:column;gap:11px}
-.field{display:flex;flex-direction:column;gap:4px}
-.field>span{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.sheet-h{position:sticky;top:0;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 10px;border-bottom:1px solid var(--line);margin-bottom:14px;z-index:2}
+.sheet-h h3{font-size:18px}
+.sheet-close{width:38px;height:38px;border-radius:50%;background:#F2EFE6;font-size:17px;display:grid;place-items:center;color:var(--muted)}
+/* ---------- forms ---------- */
+.form{display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field>span{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:0}
 .field input,.field select,.field textarea{
-  width:100%;padding:11px 12px;border-radius:11px;border:1px solid #d7dcd5;background:#fbfcfa;font-size:16px}
-.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #86efac;border-color:var(--green);background:#fff}
-.field textarea{min-height:64px;resize:vertical}
-.field .hint{font-size:11.5px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
+  width:100%;padding:13px 13px;border-radius:13px;border:1px solid var(--line);background:#FAF8F3;font-size:16px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #BBF7D0;border-color:var(--green);background:#fff}
+.field textarea{min-height:70px;resize:vertical}
+.field .hint{font-size:12px;color:var(--muted);font-weight:400}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.form-actions{display:flex;gap:8px;margin-top:6px}
+.form-actions{display:flex;gap:9px;margin-top:8px}
 .form-actions .btn{flex:1}
-.preview{background:var(--green-l);border-radius:10px;padding:8px 11px;font-size:13.5px;font-weight:700;color:#14532d}
-.note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 11px;font-size:12.5px;color:#78350f}
+.preview{background:var(--green-l);border-radius:12px;padding:10px 13px;font-size:14px;font-weight:700;color:#14532D}
+.note{background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 13px;font-size:13px;color:#78350F}
 .sep{height:1px;background:var(--line);margin:4px 0}
-.menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:13px 4px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600;text-align:left}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600;text-align:left;min-height:56px}
 .menu-item:last-child{border-bottom:0}
-.menu-item .ic{font-size:19px;width:26px;text-align:center}
+.menu-item .ic{font-size:20px;width:28px;text-align:center}
 .menu-item .sub{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
-.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px);transform:translate(-50%,20px);z-index:80;
-  background:#12211a;color:#fff;padding:9px 16px;border-radius:99px;font-size:13.5px;font-weight:600;
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:80;
+  background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:13.5px;font-weight:600;
   opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;
-  display:flex;align-items:center;justify-content:center;gap:10px}
+  display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast .t-undo{background:#fff;color:#12211a;border-radius:99px;padding:5px 13px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;flex:none}
-.toast .t-undo:active{background:#dcfce7}
-/* ---------- plain confirmation (big buttons, no reading needed) ---------- */
+.toast .t-undo{background:#fff;color:var(--ink);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;flex:none}
+.toast .t-undo:active{background:var(--green-l)}
+/* ---------- plain confirmation (big buttons) ---------- */
 .askbg{position:fixed;inset:0;background:rgba(10,20,14,.55);z-index:70;display:none;align-items:center;justify-content:center;padding:18px}
 .askbg.open{display:flex}
-.ask{background:var(--card);border-radius:22px;padding:20px 18px 16px;width:100%;max-width:400px;text-align:center;animation:up .18s ease}
+.ask{background:var(--card);border-radius:24px;padding:22px 18px 16px;width:100%;max-width:400px;text-align:center;animation:up .18s ease;border:1px solid var(--line)}
 .ask .ic{font-size:46px;line-height:1}
 .ask .t{font-size:20px;font-weight:800;margin-top:6px}
-.ask .d{font-size:15px;color:var(--muted);margin-top:7px;line-height:1.45}
-.ask button{width:100%;min-height:60px;border-radius:15px;font-size:17.5px;font-weight:800;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:9px}
-.ask .yes{background:#b91c1c;color:#fff}
+.ask .d{font-size:15px;color:var(--muted);margin-top:8px;line-height:1.45}
+.ask button{width:100%;min-height:60px;border-radius:16px;font-size:17.5px;font-weight:800;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:9px}
+.ask .yes{background:var(--red);color:#fff}
 .ask .yes.safe{background:var(--green)}
-.ask .no{background:#eef1ec;color:var(--ink);border:1px solid var(--line)}
+.ask .no{background:#F2EFE6;color:var(--ink);border:1px solid var(--line)}
 .ask button:active{transform:translateY(1px)}
 /* ---------- big buttons & pictures mode ---------- */
 body.simple{font-size:17px}
 body.simple .hint,body.simple .tiny{display:none}
-body.simple .btn{min-height:52px;font-size:16px}
-body.simple .quick button{padding:16px 6px;font-size:13.5px}
-body.simple .quick button .ic{font-size:28px}
+body.simple .btn{min-height:54px;font-size:16px}
+body.simple .quick button{padding:17px 8px;font-size:14px;min-height:82px}
+body.simple .quick button .ic{font-size:29px}
 body.simple .tabbar button{font-size:11px}
-body.simple .tabbar button .ic{font-size:24px}
-body.simple .field input,body.simple .field select,body.simple .field textarea{font-size:19px;padding:14px 12px}
-body.simple .list li{padding:14px 12px}
-body.simple .list .li-t{font-size:15.5px}
+body.simple .tabbar button .ic{width:30px;height:30px}
+body.simple .field input,body.simple .field select,body.simple .field textarea{font-size:19px;padding:15px 13px}
+body.simple .list li{padding:15px 14px}
+body.simple .list .li-t{font-size:16px}
 body.simple .stat .v{font-size:22px}
 body.simple .card-h h3{font-size:16px}
 /* ---------- steppers & price chips ---------- */
 .stepper{display:flex;align-items:center;gap:8px}
 .stepper input{text-align:center;font-size:20px;font-weight:800;flex:1;min-width:0}
-.stepbtn{width:54px;min-width:54px;height:54px;border-radius:14px;background:#eef1ec;border:1px solid var(--line);font-size:26px;font-weight:800;display:grid;place-items:center;line-height:1}
-.stepbtn:active{background:#dcfce7}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.pchip{background:#dcfce7;color:#14532d;border-radius:99px;padding:10px 14px;font-weight:800;font-size:15px;border:1px solid #bbf7d0}
-.pchip:active{background:#bbf7d0}
+.stepbtn{width:54px;min-width:54px;height:54px;border-radius:15px;background:#F2EFE6;border:1px solid var(--line);font-size:26px;font-weight:800;display:grid;place-items:center;line-height:1}
+.stepbtn:active{background:var(--green-l)}
+.pchip{background:var(--green-l);color:#14532D;border-radius:99px;padding:10px 14px;font-weight:800;font-size:15px;border:1px solid #BBF7D0}
+.pchip:active{background:#BBF7D0}
 @media (max-width:400px){
   .stat .v{font-size:17px}
   .hero .num{font-size:40px}
-  .money .v{font-size:34px}
-  .quick button{font-size:12px}
+  .money .v{font-size:36px}
+  .quick button{font-size:12.5px}
   .tabbar button{font-size:10px}
 }
 @media print{
@@ -263,23 +295,85 @@ body.simple .card-h h3{font-size:16px}
   body{background:#fff;padding:0}
   main{padding:0;max-width:none}
   .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
-  .hero{background:#14532d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .money{background:#78350f!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hero{background:#17492D!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .money{box-shadow:none}
 }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-home" viewBox="0 0 36 36">
+    <path d="M11 16.5L5 19L11.2 20.5Z" fill="#F59E0B"/>
+    <path d="M12.5 13C11 9.8 13.5 6.5 16.5 8C17.2 5 20.8 4.2 22.5 7C24.2 5 27.5 6.5 26.8 9.8C29 10.2 29.2 13.2 26.5 14.5C23.5 15.5 15 15.2 12.5 13Z" fill="#DC2626"/>
+    <path d="M11 17.5C11 12.5 15 9.8 19.5 9.8C24.2 9.8 27.8 13.2 27.8 18.5C27.8 22.8 28.8 27.2 30.2 30.8L27 33L24.5 31L21.8 33.5L19 31.2L16.2 33.5L13.6 31L10.6 32.8C11.2 28.5 11 22.2 11 17.5Z" fill="#FFFDF8" stroke="#C9BC9F" stroke-width=".8"/>
+    <ellipse cx="16.5" cy="17" rx="2.8" ry="2.2" fill="#E5DCC8"/>
+    <circle cx="15.5" cy="16.8" r="1.4" fill="#1C231D"/>
+    <circle cx="15" cy="16.3" r=".5" fill="#fff"/>
+    <path d="M12 20.2C10.2 21.4 9.8 24.4 11.8 25.4C13.6 26.2 15 24.4 14.4 22C14.1 21 13 20.2 12 20.2Z" fill="#DC2626"/>
+  </symbol>
+  <symbol id="i-feed" viewBox="0 0 36 36">
+    <defs><linearGradient id="navSack" x1="8" y1="9" x2="28" y2="33" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F3E5C8"/><stop offset="1" stop-color="#D1B788"/></linearGradient></defs>
+    <path d="M12 9L10.2 4.5C13 5.8 15.2 5.6 18 4.2C20.8 5.6 23 5.8 25.8 4.5L24 9H12Z" fill="#D9A05B"/>
+    <path d="M11.5 9.8H24.5C28 13.8 29.8 19.2 29.2 25.5C28.8 29.8 25.6 32.5 18 32.5C10.4 32.5 7.2 29.8 6.8 25.5C6.2 19.2 8 13.8 11.5 9.8Z" fill="url(#navSack)" stroke="#B2915B" stroke-width="1"/>
+    <rect x="10.8" y="8" width="14.4" height="2.8" rx="1.4" fill="#92400E"/>
+    <circle cx="18" cy="21.5" r="6.2" fill="#1F5E3B"/>
+    <path d="M18 17.5V25.5" stroke="#FBBF24" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M18 20L15.5 18.2M18 22.5L15.5 20.8M18 20L20.5 18.2M18 22.5L20.5 20.8" stroke="#FBBF24" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-eggs" viewBox="0 0 36 36">
+    <defs><linearGradient id="navEgg" x1="12" y1="6" x2="26" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF7EB"/><stop offset=".65" stop-color="#E8C69E"/><stop offset="1" stop-color="#C99866"/></linearGradient></defs>
+    <ellipse cx="23.5" cy="18.5" rx="7.2" ry="9.5" transform="rotate(14 23.5 18.5)" fill="#D6B084"/>
+    <ellipse cx="16.5" cy="18" rx="8.8" ry="11.5" transform="rotate(-8 16.5 18)" fill="url(#navEgg)" stroke="#BA8A58" stroke-width=".9"/>
+    <ellipse cx="13.5" cy="13.5" rx="2.2" ry="4.2" transform="rotate(-12 13.5 13.5)" fill="#fff" opacity=".65"/>
+    <circle cx="19" cy="14" r=".9" fill="#9E6E42" opacity=".7"/>
+    <circle cx="21" cy="19" r="1.1" fill="#9E6E42" opacity=".6"/>
+    <circle cx="15" cy="23" r=".8" fill="#9E6E42" opacity=".65"/>
+  </symbol>
+  <symbol id="i-health" viewBox="0 0 36 36">
+    <rect x="4" y="7" width="24" height="23" rx="5" fill="#FFFDF8" stroke="#CFC9B8" stroke-width="1.2"/>
+    <path d="M4 12C4 9.2 6.2 7 9 7H23C25.8 7 28 9.2 28 12V14.5H4V12Z" fill="#D97706"/>
+    <rect x="9.5" y="4.2" width="2.6" height="5.5" rx="1.3" fill="#78716C"/>
+    <rect x="19.9" y="4.2" width="2.6" height="5.5" rx="1.3" fill="#78716C"/>
+    <circle cx="10" cy="19.5" r="1.4" fill="#D6D3C9"/>
+    <circle cx="15.5" cy="19.5" r="1.4" fill="#D6D3C9"/>
+    <circle cx="10" cy="24.5" r="1.4" fill="#D6D3C9"/>
+    <path d="M27.5 14.5L32.5 9.5" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M23.5 14.5L28 19L20.5 26.5L16 22L23.5 14.5Z" fill="#E2E8F0" stroke="#64748B" stroke-width="1"/>
+    <path d="M18.5 19.5L23 24L20.5 26.5L16 22L18.5 19.5Z" fill="#1F5E3B"/>
+    <path d="M16.5 25L13.5 28M12 26.5L15 29.5" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+</defs></svg>
 <header class="appbar">
+  <svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="hdrBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#277249"/><stop offset="1" stop-color="#16462B"/></linearGradient>
+      <linearGradient id="hdrHead" x1="20" y1="18" x2="46" y2="52" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#E3D9C5"/></linearGradient>
+    </defs>
+    <rect width="64" height="64" rx="16" fill="url(#hdrBg)"/>
+    <circle cx="32" cy="34" r="22" fill="#FDE68A" fill-opacity=".14"/>
+    <path d="M23 27.5L13.5 31L23.5 33Z" fill="#FBBF24"/>
+    <path d="M23.5 31L15.5 31.5L23.5 33Z" fill="#D97706"/>
+    <path d="M24.5 23C22.2 18.5 25.2 13.5 29.5 15.5C30.5 11 35.5 9.8 37.8 14C40.2 11 44.8 13.2 43.8 18C46.8 18.5 47.2 22.8 43.5 24.8C39.2 26.2 28.2 26 24.5 23Z" fill="#DC2626"/>
+    <path d="M22.8 29C22.8 22.2 28.2 18.2 34.2 18.2C40.8 18.2 45.5 23 45.5 30.2C45.5 36 47 42.5 49 47.8L44.5 51.2L41 48.2L37.2 52L33.5 48.5L29.5 52L26 48.2L22 50.8C23 44.8 22.8 36 22.8 29Z" fill="url(#hdrHead)"/>
+    <circle cx="30" cy="39.5" r=".9" fill="#C9BC9F"/><circle cx="34" cy="42.5" r="1" fill="#C9BC9F"/><circle cx="38" cy="39" r=".9" fill="#C9BC9F"/>
+    <path d="M24 33C21.5 34.5 21 38.8 23.8 40.2C26.2 41.5 28 38.8 27.2 35.5C26.8 34 25.5 33 24 33Z" fill="#DC2626"/>
+    <ellipse cx="29.8" cy="27.8" rx="3.5" ry="2.8" fill="#E6DEC9"/>
+    <circle cx="28.5" cy="27.5" r="1.8" fill="#1C231D"/><circle cx="27.9" cy="26.9" r=".65" fill="#fff"/>
+  </svg>
   <div class="brand">KukuTrack <span id="farmName"></span></div>
-  <button class="icon-btn" data-act="menu" aria-label="Menu">&#8942;</button>
+  <button class="icon-btn" data-act="menu" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg>
+  </button>
+  <button class="icon-btn" data-act="settings" aria-label="Settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.88 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+  </button>
 </header>
 <main id="view"></main>
 <nav class="tabbar" id="tabbar">
-  <button data-act="tab:home" data-tab="home"><em class="ic">&#127968;</em>Home</button>
-  <button data-act="tab:flock" data-tab="flock"><em class="ic">&#128020;</em>Flock</button>
-  <button data-act="tab:costs" data-tab="costs"><em class="ic">&#128176;</em>Costs</button>
-  <button data-act="tab:health" data-tab="health"><em class="ic">&#128137;</em>Health</button>
-  <button data-act="tab:eggs" data-tab="eggs"><em class="ic">&#129370;</em>Eggs</button>
+  <button data-act="tab:home" data-tab="home"><svg class="ic"><use href="#i-home"/></svg>Home</button>
+  <button data-act="tab:feed" data-tab="feed"><svg class="ic"><use href="#i-feed"/></svg>Feed</button>
+  <button data-act="tab:eggs" data-tab="eggs"><svg class="ic"><use href="#i-eggs"/></svg>Eggs</button>
+  <button data-act="tab:health" data-tab="health"><svg class="ic"><use href="#i-health"/></svg>Health</button>
 </nav>
 <button class="fab" data-act="add:feed" aria-label="Add feed"><span class="ic">&#127806;</span>Add feed</button>
 <div class="sheet-bg" id="sheetBg"></div>
@@ -294,7 +388,7 @@ body.simple .card-h h3{font-size:16px}
    All data lives in localStorage on this device. No network, no accounts.
    ========================================================================= */
 
-var APP_VERSION = '1.2.0';
+var APP_VERSION = '1.3.0';
 var STORE_KEY = 'kukutrack.v1';
 
 var CAUSES = ['Disease / outbreak','Heat stress','Cold / chilling','Predator','Crushing / suffocation','Starvation / dehydration','Weak / culled','Sold / removed','Unknown','Other'];
@@ -758,6 +852,7 @@ function render(){
   var tab = S.ui.tab || 'home';
   var html = '';
   if(tab==='home') html = viewHome();
+  else if(tab==='feed') html = viewFeed();
   else if(tab==='flock') html = viewFlock();
   else if(tab==='costs') html = viewCosts();
   else if(tab==='health') html = viewHealth();
@@ -771,6 +866,8 @@ function render(){
 }
 function setTab(t){ S.ui.tab=t; save(); render(); }
 
+function backHome(){ return '<button class="btn ghost sm" data-act="tab:home" aria-label="Back to Home" style="margin-bottom:12px">\u2039 Home</button>'; }
+
 function batchBar(){
   if(!S.batches.length) return '';
   if(S.batches.length===1){
@@ -779,22 +876,23 @@ function batchBar(){
       '<span class="sb-sub">'+esc(only.breed||'')+'</span></div>';
   }
   var opts = S.batches.map(function(b){
-    return '<option value="'+b.id+'"'+(b.id===S.activeId?' selected':'')+'>'+esc(b.name)+' · '+esc(b.breed||'')+'</option>';
+    return '<option value="'+b.id+'"'+(b.id===S.activeId?' selected':'')+'>'+esc(b.name)+' \u00B7 '+esc(b.breed||'')+'</option>';
   }).join('');
   return '<div class="batchbar"><select data-act="sel:batch">'+opts+'</select></div>';
 }
 function stat(k,v,s){ return '<div class="stat"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+esc(s)+'</div>':'')+'</div>'; }
+function tile(k,v,s){ return '<div class="stat"><div class="k">'+esc(k)+'</div><div class="v" style="font-size:17px">'+v+'</div>'+(s?'<div class="s">'+esc(s)+'</div>':'')+'</div>'; }
 
 /* ---------------- HOME ---------------- */
 function onboarding(){
   return '<div class="card">'+
     '<h2>Welcome to KukuTrack</h2>'+
-    '<p class="small" style="margin:8px 0 14px">Track your layers from day-old chicks to point of lay and beyond — birds, deaths, feed, vaccines, costs and eggs. Everything stays on this phone and works offline.</p>'+
-    '<button class="btn primary block" data-act="add:batch">Start my first batch</button>'+
+    '<p class="small" style="margin:8px 0 14px">Track your layers from day-old chicks to point of lay and beyond \u2014 birds, deaths, feed, vaccines, costs and eggs. Everything stays on this phone and works offline.</p>'+
+    '<button class="btn primary block" data-act="add:batch">Start my first flock</button>'+
   '</div>'+
   '<div class="card"><div class="card-h"><h3>How it works</h3></div>'+
     '<div class="mil" style="margin-top:2px">'+
-      '<div class="m done"><b>1. Create the batch</b><div class="d">Date the chicks arrived, how many, what you paid.</div></div>'+
+      '<div class="m done"><b>1. Create the flock</b><div class="d">Date the chicks arrived, how many, what you paid.</div></div>'+
       '<div class="m done"><b>2. Record things as they happen</b><div class="d">Deaths, feed, vaccines, medicine, other expenses, eggs.</div></div>'+
       '<div class="m done"><b>3. Read the numbers</b><div class="d">Live birds, mortality, cost per bird, feed used, profit.</div></div>'+
     '</div>'+
@@ -814,61 +912,70 @@ function viewHome(){
   var stage = stageOf(b);
   var toLay = polWeeks(b)*7 - days;
   var al = alertsFor(b);
-  var next = nextVaccines(b, 3);
+  var plan = feedPlan(b, st.live);
 
-  var html = batchBar() +
-    moneyCard({ label:'Total spent', st:st, act:'tab:costs', aria:'Open costs' }) +
-    '<div class="quick">'+
-      '<button data-act="add:feed"><span class="ic">\u{1F33E}</span>Add feed</button>'+
-      '<button data-act="add:expense"><span class="ic">\u{1F9FE}</span>Add expense</button>'+
-      '<button data-act="add:med"><span class="ic">\u{1F48A}</span>Medicine</button>'+
-      '<button data-act="tab:health"><span class="ic">\u{1F489}</span>Vaccine</button>'+
-      '<button data-act="add:egg"><span class="ic">\u{1F95A}</span>Eggs</button>'+
-      '<button data-act="add:death"><span class="ic">\u2620\uFE0F</span>Record death</button>'+
-    '</div>'+
-    feedCard(b, st);
+  var html = batchBar();
 
+  /* Alerts first: overdue vaccines and withdrawals are the urgent things. */
   if(al.length){
     html += al.map(function(a){
-      return '<div class="alert '+a.level+'"><span class="ic">'+a.ic+'</span><div><div class="t">'+esc(a.t)+'</div><div>'+esc(a.s)+'</div></div></div>';
+      var act = a.t.indexOf('vaccin')>=0 ? ' data-act="tab:health" role="button"' : '';
+      return '<div class="alert '+a.level+'"'+act+'><span class="ic">'+a.ic+'</span><div><div class="t">'+esc(a.t)+'</div><div>'+esc(a.s)+'</div></div></div>';
     }).join('');
   }
 
-  /* Birds are secondary to the money: a compact flock card, not the big hero. */
-  html += '<div class="card" data-act="tab:flock" role="button" aria-label="Open the flock page" style="cursor:pointer">'+
-      '<div class="card-h"><h3>'+esc(b.name)+'</h3><span class="small">Open \u203A</span></div>'+
-      '<div class="grid g3">'+
-        stat('Live birds', st.live.toLocaleString('en-US'))+
-        stat('Died', st.dead.toLocaleString('en-US'), round(st.mortalityPct,1)+'%')+
-        stat('Age', ageLabel(days))+
-      '</div>'+
-      '<div class="row" style="margin-top:10px"><span class="l">Stage</span><span class="r">'+esc(stage.name)+'</span></div>'+
-      (st.firstEggDate
-        ? '<div class="row"><span class="l">Laying since</span><span class="r">'+fmtDate(st.firstEggDate)+' · '+trayText(st.eggTotal)+'</span></div>'
-        : '<div class="row"><span class="l">Point of lay</span><span class="r">'+(toLay>0 ? 'in '+ageLabel(toLay)+' · ' : '')+fmtDate(polDate(b))+'</span></div>')+
-      '<div class="row"><span class="l">Breed</span><span class="r">'+esc(b.breed||'—')+'</span></div>'+
-    '</div>';
+  /* The one number that matters most. */
+  html += moneyCard({ label:'Total money spent', st:st, act:'tab:costs', aria:'Open costs' });
 
-  if(next.length){
-    html += '<div class="card"><div class="card-h"><h3>Next vaccinations</h3><button class="btn sm ghost" data-act="tab:health">All</button></div>'+
-      '<ul class="list">'+next.map(function(v){
-        var chip = v.status==='overdue' ? '<span class="chip bad">Overdue</span>' : v.status==='due' ? '<span class="chip warn">Due</span>' : '';
-        return '<li><div class="li-main"><div class="li-t">'+esc(v.name)+' '+chip+'</div>'+
-          '<div class="li-s">'+ageSpan(v.age)+' · due '+fmtShort(v.due)+' · '+esc(v.route)+'</div></div>'+
-          '<button class="btn sm primary" data-act="give:'+esc(v.slot)+'">Record</button></li>';
-      }).join('')+'</ul></div>';
+  html += '<div class="duo">'+
+    '<div class="tile"><div class="k">Money in</div><div class="v good">'+money(st.income)+'</div></div>'+
+    '<div class="tile"><div class="k">'+(st.profit>=0?'Profit so far':'Still to recover')+'</div>'+
+      '<div class="v '+(st.profit>=0?'good':'bad')+'">'+money(Math.abs(st.profit))+'</div></div>'+
+  '</div>';
+
+  /* Flock and food, with the four most used actions. */
+  html += '<div class="card">'+
+    '<div class="card-h" style="align-items:flex-start">'+
+      '<div><div class="section-k">Live birds</div>'+
+        '<div style="font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:2px">'+st.live.toLocaleString('en-US')+'</div>'+
+        '<div class="small" style="margin-top:2px">'+st.chicks+' started \u00B7 '+st.dead+' died ('+round(st.mortalityPct,1)+'%)</div>'+
+      '</div>'+
+      '<span class="chip ok">'+esc(ageLabel(days))+'</span>'+
+    '</div>'+
+    '<div class="grid g2" style="margin-top:12px">'+
+      '<button class="stat" data-act="tab:feed" aria-label="Open the feed page" style="text-align:left"><div class="k">Feed today</div><div class="v">'+kg(plan.kg)+' kg</div><div class="s">'+plan.g+' g / bird</div></button>'+
+      '<button class="stat" data-act="tab:eggs" aria-label="Open the eggs page" style="text-align:left"><div class="k">Today\u2019s eggs</div><div class="v">'+trayN(st.todayEggs)+'</div><div class="s">trays</div></button>'+
+    '</div>'+
+    '<div class="quick" style="margin:12px 0 0">'+
+      '<button class="main" data-act="add:feed"><span class="ic">\u{1F33E}</span>Add feed</button>'+
+      '<button data-act="add:death"><span class="ic">\u2620\uFE0F</span>Bird died</button>'+
+      '<button data-act="add:expense"><span class="ic">\u{1F9FE}</span>Other cost</button>'+
+      '<button data-act="add:egg"><span class="ic">\u{1F95A}</span>Eggs</button>'+
+    '</div>'+
+    '<div class="row" style="margin-top:12px"><span class="l">Stage</span><span class="r">'+esc(stage.name)+'</span></div>'+
+    (st.firstEggDate
+      ? '<div class="row"><span class="l">Laying since</span><span class="r">'+fmtDate(st.firstEggDate)+' \u00B7 '+trayText(st.eggTotal)+'</span></div>'
+      : '<div class="row"><span class="l">Point of lay</span><span class="r">'+(toLay>0 ? 'in '+ageLabel(toLay)+' \u00B7 ' : '')+fmtDate(polDate(b))+'</span></div>')+
+    '<div class="row"><span class="l">Breed</span><span class="r">'+esc(b.breed||'\u2014')+'</span></div>'+
+    '<button class="btn ghost block" style="margin-top:10px" data-act="tab:flock">See the flock</button>'+
+  '</div>';
+
+  if(st.causes.length){
+    html += '<div class="card"><div class="card-h"><h3>Why birds died</h3><span class="small">'+st.dead+' lost \u00B7 '+round(st.mortalityPct,1)+'%</span></div>'+
+      barRows(st.causes, function(v){ return v; })+'</div>';
   }
 
-  var recent = recentActivity(b.id, 6);
-  html += '<div class="card"><div class="card-h"><h3>Recent activity</h3></div>'+
-    (recent.length ? '<ul class="list">'+recent.map(function(r){
-      return '<li><div class="li-main"><div class="li-t">'+esc(r.title)+'</div><div class="li-s">'+fmtShort(r.date)+' · '+esc(r.sub||'')+'</div></div>'+
-        (r.amount!=null?'<div class="li-r">'+money(r.amount)+'</div>':'')+'</li>';
-    }).join('')+'</ul>' : '<div class="empty">Nothing recorded yet. Use the buttons above.</div>')+
+  html += '<div class="card flush"><div class="card-h" style="padding:14px 14px 0"><h3>Recent records</h3><span class="small">Latest first</span></div>'+
+    (function(){
+      var recent = recentActivity(b.id, 8);
+      return recent.length ? '<ul class="list">'+recent.map(function(r){
+        return '<li><div class="li-main"><div class="li-t">'+esc(r.title)+'</div><div class="li-s">'+fmtShort(r.date)+' \u00B7 '+esc(r.sub||'')+'</div></div>'+
+          (r.amount!=null?'<div class="li-r">'+(r.income?'+':'')+money(r.amount)+'</div>':'')+'</li>';
+      }).join('')+'</ul>' : '<div class="empty">Nothing recorded yet. Start with Add feed.</div>';
+    })()+
   '</div>';
 
   if(S.batches.length>1){
-    // only shown when more than one flock exists
     var all = computeStats(null);
     html += '<div class="card"><div class="card-h"><h3>All flocks</h3><button class="btn sm ghost" data-act="report:all">Report</button></div>'+
       '<div class="grid g3">'+stat('Total spent', money(all.total))+stat('Profit', money(all.profit))+stat('Live birds', all.live.toLocaleString('en-US'))+'</div>'+
@@ -881,30 +988,30 @@ function viewHome(){
 function moneyCard(o){
   var st = o.st, total = +st.total || 0;
   var cats = [
-    {v:+st.chickCost||0, l:'Chicks',   c:'#93c5fd'},
     {v:+st.feedCost||0,  l:'Feed',     c:'#fbbf24'},
     {v:+st.vacCost||0,   l:'Vaccines', c:'#86efac'},
     {v:+st.medCost||0,   l:'Medicines',c:'#fca5a5'},
-    {v:+st.otherCost||0, l:'Others',   c:'#cbd5e1'}
+    {v:+st.otherCost||0, l:'Others',   c:'#cbd5e1'},
+    {v:+st.chickCost||0, l:'Chicks',   c:'#93c5fd'}
   ].filter(function(x){ return x.v>0; });
   var parts = cats.map(function(x){
-    return '<i style="width:'+(x.v/total*100).toFixed(2)+'%;background:'+x.c+'"></i>';
+    return '<i style="width:'+(total?x.v/total*100:0).toFixed(2)+'%;background:'+x.c+'"></i>';
   }).join('');
   var list = (o.legend===false || !cats.length) ? '' :
     '<div class="costs">'+cats.map(function(x){
       return '<div class="cr"><i class="dot" style="background:'+x.c+'"></i>'+
         '<span class="cl">'+x.l+':</span>'+
         '<span class="cv">'+money(x.v)+'</span>'+
-        '<span class="cp">'+Math.round(x.v/total*100)+'%</span></div>';
+        '<span class="cp">'+(total?Math.round(x.v/total*100):0)+'%</span></div>';
     }).join('')+'</div>';
   var inner =
     '<div class="k">'+esc(o.label||'Total spent')+'</div>'+
     '<div class="v">'+money(st.total)+'</div>'+
-    '<div class="sub">'+money(st.perBird)+' for each of '+st.live.toLocaleString('en-US')+' live birds</div>'+
+    '<div class="sub">About '+money(st.perBird)+' for each of '+st.live.toLocaleString('en-US')+' live birds</div>'+
     (cats.length ? '<div class="parts">'+parts+'</div>'+list : '');
   if(o.act){
-    return '<button class="money" data-act="'+esc(o.act)+'" aria-label="'+esc(o.aria||'Open costs')+'">'+
-      '<span class="chev">\u203A</span>'+inner+'</button>';
+    return '<div class="money" data-act="'+esc(o.act)+'" role="button" tabindex="0" aria-label="'+esc(o.aria||'Open costs')+'">'+
+      '<span class="chev">\u203A</span>'+inner+'</div>';
   }
   return '<div class="money">'+inner+'</div>';
 }
@@ -924,14 +1031,64 @@ function feedCard(b, st){
 }
 function recentActivity(bid, n){
   var out = [];
-  rowsFor('deaths',bid).forEach(function(d){ out.push({date:d.date, title:plural(+d.count||0,'death')+' · '+(d.cause||''), sub:d.notes||''}); });
-  rowsFor('feeds',bid).forEach(function(f){ out.push({date:f.date, title:'Feed · '+f.feedType, sub:kg(f.kg)+' kg', amount:f.cost}); });
-  rowsFor('vaccines',bid).forEach(function(v){ out.push({date:v.date, title:'Vaccine · '+v.name, amount:v.cost}); });
-  rowsFor('meds',bid).forEach(function(m){ out.push({date:m.date, title:'Medicine · '+m.product, amount:m.cost}); });
-  rowsFor('expenses',bid).forEach(function(e){ out.push({date:e.date, title:'Expense · '+e.cat, amount:e.amount}); });
-  rowsFor('eggs',bid).forEach(function(e){ out.push({date:e.date, title:'Eggs collected', sub:(+e.collected||0)+' eggs · '+trayText(e.collected), amount:e.sold? (+e.sold*+e.pricePerEgg||0) : null}); });
+  rowsFor('deaths',bid).forEach(function(d){ out.push({date:d.date, title:plural(+d.count||0,'death')+' \u00B7 '+(d.cause||''), sub:d.notes||''}); });
+  rowsFor('feeds',bid).forEach(function(f){ out.push({date:f.date, title:'Feed \u00B7 '+f.feedType, sub:kg(f.kg)+' kg', amount:f.cost}); });
+  rowsFor('vaccines',bid).forEach(function(v){ out.push({date:v.date, title:'Vaccine \u00B7 '+v.name, sub:'given', amount:v.cost}); });
+  rowsFor('meds',bid).forEach(function(m){ out.push({date:m.date, title:'Medicine \u00B7 '+m.product, sub:m.cat, amount:m.cost}); });
+  rowsFor('expenses',bid).forEach(function(e){ out.push({date:e.date, title:'Expense \u00B7 '+e.cat, sub:e.notes||'', amount:e.amount}); });
+  rowsFor('eggs',bid).forEach(function(e){ out.push({date:e.date, title:'Eggs collected', sub:(+e.collected||0)+' eggs \u00B7 '+trayText(e.collected), amount:e.sold? (+e.sold*+e.pricePerEgg||0) : null, income:true}); });
+  rowsFor('incomes',bid).forEach(function(i){ out.push({date:i.date, title:'Income \u00B7 '+i.cat, sub:i.notes||'', amount:i.amount, income:true}); });
   out.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
   return out.slice(0,n);
+}
+
+/* ---------------- FEED ---------------- */
+function viewFeed(){
+  if(!S.batches.length) return onboarding();
+  var b = activeBatch();
+  if(!b) return onboarding();
+  var st = computeStats(b.id);
+  var plan = feedPlan(b, st.live);
+  var days = ageDays(b);
+
+  var html = batchBar();
+  html += '<div class="card">'+
+    '<div class="card-h"><div><div class="section-k">Recommended feeding</div></div><span class="chip info">Auto-updates</span></div>'+
+    '<div style="font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.03em;color:var(--green);font-variant-numeric:tabular-nums">'+kg(plan.kg)+' kg</div>'+
+    '<div class="small" style="margin-top:2px">per day for the whole flock</div>'+
+    '<div class="row" style="margin-top:10px"><span class="l">Each bird</span><span class="r">'+plan.g+' g per day</span></div>'+
+    '<div class="row"><span class="l">Feed type now</span><span class="r">'+esc(plan.feedType)+'</span></div>'+
+    '<div class="row"><span class="l">Flock</span><span class="r">'+st.live+' live \u00B7 '+esc(ageLabel(days))+' \u00B7 '+esc(plan.stage)+'</span></div>'+
+    '<div class="row"><span class="l">One '+plan.bagKg+' kg bag lasts</span><span class="r">'+(plan.bagDays>0?(plan.bagDays===1?'about 1 day':'about '+plan.bagDays+' days'):'\u2014')+'</span></div>'+
+    '<button class="btn primary block" style="margin-top:14px" data-act="add:feed"><span class="ic">\u{1F33E}</span>Add feed you bought</button>'+
+  '</div>';
+
+  html += '<div class="card">'+
+    '<div class="card-h"><h3>Feed bought so far</h3><button class="btn sm ghost" data-act="tab:costs">Costs</button></div>'+
+    '<div class="grid g3">'+
+      stat('Total feed', kg(st.feedKg)+' kg')+
+      stat('Bags', round(st.feedBags,1))+
+      stat('Feed cost', money(st.feedCost))+
+    '</div>'+
+    (st.costPerKg ? '<p class="small" style="margin:10px 0 0">Average feed price: <b>'+money2(st.costPerKg)+'</b> per kg.</p>' : '')+
+    '<div class="row" style="margin-top:8px"><span class="l">Feed per live bird</span><span class="r">'+kg(st.feedPerBird)+' kg</span></div>'+
+  '</div>';
+
+  var feeds = rowsFor('feeds', b.id).slice().sort(function(a,c){ return a.date<c.date?1:a.date>c.date?-1:0; });
+  html += '<div class="card flush"><div class="card-h" style="padding:14px 14px 0"><h3>Feed records</h3><span class="small">'+feeds.length+' entries</span></div>'+
+    (feeds.length ? '<ul class="list">'+feeds.map(function(f){
+      return '<li><div class="li-main"><div class="li-t">'+bagText(f.bags||0)+' \u00B7 '+kg(f.kg)+' kg</div>'+
+        '<div class="li-s">'+fmtDate(f.date)+' \u00B7 '+esc(f.feedType)+(f.notes?' \u00B7 '+esc(f.notes):'')+'</div></div>'+
+        '<div class="li-r">'+money(f.cost)+'</div>'+
+        '<button class="delx" data-act="del:feeds:'+f.id+'" aria-label="Delete this feed record">\u2715</button></li>';
+    }).join('')+'</ul>' : '<div class="empty">No feed recorded yet. Tap \u201CAdd feed you bought\u201D.</div>')+
+  '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>Feeding guide</h3><span class="chip ok">Auto-updates</span></div>'+
+    '<p class="small" style="margin:0 0 8px">The recommended grams are blended for hybrid layers and move a little every day. At <b>'+esc(ageLabel(days))+'</b>, the flock needs <b>'+plan.g+' g</b> per bird, which is <b>'+kg(plan.kg)+' kg</b> for '+st.live+' birds.</p>'+
+    '<p class="small" style="margin:0">Point of lay is expected around '+fmtDate(polDate(b))+' ('+polWeeks(b)+' weeks). Switch to layers mash and add oyster shell as they near it.</p>'+
+  '</div>';
+  return html;
 }
 
 /* ---------------- FLOCK ---------------- */
@@ -944,25 +1101,27 @@ function viewFlock(){
   var stage = stageOf(b);
   var deaths = rowsFor('deaths', b.id).slice().sort(function(a,c){ return a.date<c.date?1:a.date>c.date?-1:0; });
 
-  var html = batchBar();
-  html += '<div class="card"><div class="card-h"><h3>'+esc(b.name)+'</h3>'+
+  var html = batchBar() + backHome();
+  html += '<div class="hero"><div class="num">'+st.live.toLocaleString('en-US')+'<small>live birds</small></div>'+
+    '<div class="age">'+esc(ageLabel(days))+' \u00B7 '+esc(stage.name)+'</div>'+
+    '<div class="foot">'+st.chicks+' started \u00B7 '+st.dead+' died ('+round(st.mortalityPct,1)+'%) \u00B7 '+esc(b.breed||'\u2014')+'</div></div>';
+
+  html += '<div class="card" style="margin-top:14px"><div class="card-h"><h3>'+esc(b.name)+'</h3>'+
       '<button class="btn sm ghost" data-act="edit:batch:'+b.id+'">Edit</button></div>'+
     '<div class="grid g3">'+
       stat('Bought', (b.chicksBought||0).toLocaleString('en-US'))+
       stat('Live now', st.live.toLocaleString('en-US'))+
       stat('Died', st.dead.toLocaleString('en-US'), round(st.mortalityPct,1)+'%')+
     '</div>'+
-    '<div class="row" style="margin-top:10px"><span class="l">Breed</span><span class="r">'+esc(b.breed||'—')+'</span></div>'+
-    '<div class="row"><span class="l">Hatched / arrived</span><span class="r">'+fmtDate(b.hatchDate)+'</span></div>'+
+    '<div class="row" style="margin-top:10px"><span class="l">Hatched / arrived</span><span class="r">'+fmtDate(b.hatchDate)+'</span></div>'+
     '<div class="row"><span class="l">Age</span><span class="r">'+ageLabel(days)+'</span></div>'+
-    '<div class="row"><span class="l">Stage</span><span class="r">'+esc(stage.name)+'</span></div>'+
     '<div class="row"><span class="l">Point of lay</span><span class="r">'+fmtDate(polDate(b))+'</span></div>'+
     '<div class="row"><span class="l">Chick cost</span><span class="r">'+money(st.chickCost)+'</span></div>'+
     '<div class="row"><span class="l">Cost per live bird</span><span class="r">'+money(st.perBird)+'</span></div>'+
     '<div class="row"><span class="l">Value lost to deaths</span><span class="r">'+money(st.lostValue)+'</span></div>'+
   '</div>';
 
-  html += '<div class="quick" style="grid-template-columns:1fr">'+
+  html += '<div class="quick" style="grid-template-columns:1fr;margin-bottom:14px">'+
     '<button data-act="add:death"><span class="ic">\u2620\uFE0F</span>Record a death</button>'+
   '</div>';
 
@@ -971,7 +1130,7 @@ function viewFlock(){
       var past = diffDays(m.d, todayISO()) >= 0;
       var near = Math.abs(diffDays(m.d, todayISO())) <= 3;
       return '<div class="m '+(near?'now':(past?'done':''))+'"><b>'+esc(m.t)+'</b>'+
-        '<div class="d">'+fmtDate(m.d)+(m.note?' · '+esc(m.note):'')+'</div></div>';
+        '<div class="d">'+fmtDate(m.d)+(m.note?' \u00B7 '+esc(m.note):'')+'</div></div>';
     }).join('')+'</div></div>';
 
   if(st.dead>0){
@@ -981,14 +1140,14 @@ function viewFlock(){
     html += '<div class="card"><div class="card-h"><h3>Deaths, last 12 weeks</h3></div>'+weekBars(deaths12, 12)+'</div>';
   }
 
-  html += '<div class="card flush"><div class="card-h" style="padding:14px 14px 0"><h3>Death register</h3></div>'+
+  html += '<div class="card flush"><div class="card-h" style="padding:14px 14px 0"><h3>Death register</h3><button class="btn sm primary" data-act="add:death">+ Add</button></div>'+
     (deaths.length ? '<ul class="list">'+deaths.map(function(d){
       var age = diffDays(b.hatchDate, d.date)+1;
       return '<li><div class="li-main"><div class="li-t">'+(+d.count===1?'1 bird':d.count+' birds')+
           ' <span class="chip">'+(d.cause||'Unknown')+'</span></div>'+
-          '<div class="li-s">'+fmtDate(d.date)+' · '+ageSpan(age).toLowerCase()+(d.notes?' · '+esc(d.notes):'')+'</div></div>'+
+          '<div class="li-s">'+fmtDate(d.date)+' \u00B7 '+ageSpan(age).toLowerCase()+(d.notes?' \u00B7 '+esc(d.notes):'')+'</div></div>'+
           '<button class="delx" data-act="del:deaths:'+d.id+'" aria-label="Delete this death record">\u2715</button></li>';
-    }).join('')+'</ul>' : '<div class="empty">No deaths recorded. Tap “Record a death” as soon as you find one.</div>')+
+    }).join('')+'</ul>' : '<div class="empty">No deaths recorded. Tap \u201CRecord a death\u201D as soon as you find one.</div>')+
   '</div>';
   return html;
 }
@@ -1001,11 +1160,11 @@ function viewCosts(){
   var st = computeStats(b.id);
   var tab = S.ui.costTab || 'feed';
 
-  var html = batchBar();
+  var html = batchBar() + backHome();
   html += moneyCard({ label:'Spent on '+b.name, st:st, legend:true });
 
   html += '<div class="seg">'+
-    ['feed|Feed','vac|Vaccines','med|Medication','other|Other'].map(function(x){
+    ['feed|Feed','vac|Vaccines','med|Medication','other|Other','chick|Chicks'].map(function(x){
       var k=x.split('|')[0], l=x.split('|')[1];
       return '<button data-act="costtab:'+k+'" class="'+(tab===k?'on':'')+'">'+l+'</button>';
     }).join('')+'</div>';
@@ -1014,12 +1173,12 @@ function viewCosts(){
     html += '<div class="grid g2" style="margin-bottom:12px">'+
       stat('Feed cost', money(st.feedCost))+
       stat('Feed used', kg(st.feedKg)+' kg', round(st.feedBags,1)+' bags')+
-      stat('Cost per kg', st.costPerKg?money2(st.costPerKg):'—')+
+      stat('Cost per kg', st.costPerKg?money2(st.costPerKg):'\u2014')+
       stat('Per bird', kg(st.feedPerBird)+' kg')+
     '</div>';
     html += '<button class="btn primary block" data-act="add:feed" style="margin-bottom:12px">+ Add feed purchase</button>';
     html += listHTML('feeds', b.id, function(f){
-      return {title:f.feedType, sub:fmtDate(f.date)+' · '+kg(f.kg)+' kg'+(f.bags? ' ('+bagText(f.bags)+')':''), right:money(f.cost)};
+      return {title:f.feedType, sub:fmtDate(f.date)+' \u00B7 '+kg(f.kg)+' kg'+(f.bags? ' ('+bagText(f.bags)+')':''), right:money(f.cost)};
     }, 'No feed recorded yet.');
   }
   if(tab==='vac'){
@@ -1030,7 +1189,7 @@ function viewCosts(){
     '</div>';
     html += '<button class="btn primary block" data-act="tab:health" style="margin-bottom:12px">Go to vaccination schedule</button>';
     html += listHTML('vaccines', b.id, function(v){
-      return {title:v.name, sub:fmtDate(v.date)+' · '+ageSpan(v.age||0).toLowerCase()+' · '+esc(v.route||''), right:money(v.cost)};
+      return {title:v.name, sub:fmtDate(v.date)+' \u00B7 '+ageSpan(v.age||0).toLowerCase()+' \u00B7 '+esc(v.route||''), right:money(v.cost)};
     }, 'No vaccines recorded yet.');
   }
   if(tab==='med'){
@@ -1040,7 +1199,7 @@ function viewCosts(){
     '</div>';
     html += '<button class="btn primary block" data-act="add:med" style="margin-bottom:12px">+ Add medicine</button>';
     html += listHTML('meds', b.id, function(m){
-      return {title:m.product, sub:fmtDate(m.date)+' · '+m.cat+(m.withdrawal? ' · withdrawal '+m.withdrawal+'d':''), right:money(m.cost)};
+      return {title:m.product, sub:fmtDate(m.date)+' \u00B7 '+m.cat+(m.withdrawal? ' \u00B7 withdrawal '+m.withdrawal+'d':''), right:money(m.cost)};
     }, 'No medication recorded yet.');
   }
   if(tab==='other'){
@@ -1050,8 +1209,17 @@ function viewCosts(){
     '</div>';
     html += '<button class="btn primary block" data-act="add:expense" style="margin-bottom:12px">+ Add expense</button>';
     html += listHTML('expenses', b.id, function(e){
-      return {title:e.cat, sub:fmtDate(e.date)+(e.notes?' · '+esc(e.notes):''), right:money(e.amount)};
+      return {title:e.cat, sub:fmtDate(e.date)+(e.notes?' \u00B7 '+esc(e.notes):''), right:money(e.amount)};
     }, 'No other expenses recorded yet.');
+  }
+  if(tab==='chick'){
+    html += '<div class="grid g2" style="margin-bottom:12px">'+
+      stat('Chick cost', money(st.chickCost))+
+      stat('Chicks placed', st.chicks.toLocaleString('en-US'))+
+    '</div>';
+    html += '<div class="card"><div class="row"><span class="l">Cost per chick placed</span><span class="r">'+(st.chicks?money2(st.chickCost/st.chicks):'\u2014')+'</span></div>'+
+      '<div class="row"><span class="l">Value lost to deaths</span><span class="r">'+money(st.lostValue)+'</span></div></div>';
+    html += '<button class="btn primary block" data-act="edit:batch:'+b.id+'" style="margin-bottom:12px">Edit chick cost</button>';
   }
   return html;
 }
@@ -1079,23 +1247,44 @@ function viewHealth(){
     if(f==='pending') return v.status!=='given';
     return true;
   });
-  var overdue = sch.filter(function(v){ return v.status==='overdue'; }).length;
-  var dueNow = sch.filter(function(v){ return v.status==='due'; }).length;
-  var given = sch.filter(function(v){ return v.status==='given'; }).length;
+  var overdue = sch.filter(function(v){ return v.status==='overdue'; });
+  var dueNow = sch.filter(function(v){ return v.status==='due'; });
+  var given = sch.filter(function(v){ return v.status==='given'; });
   var pct = sch.filter(function(v){ return v.age <= ageDays(b); }).length;
-  var donePct = pct ? Math.round(given/Math.max(1,pct)*100) : 0;
+  var donePct = pct ? Math.round(given.length/Math.max(1,pct)*100) : 0;
+  var meds = rowsFor('meds', b.id).slice().sort(function(a,c){ return a.date<c.date?1:a.date>c.date?-1:0; });
+  var withdrawals = meds.filter(function(m){ return +m.withdrawal>0 && diffDays(m.date, todayISO()) <= +m.withdrawal && diffDays(m.date,todayISO())>=0; });
 
   var html = batchBar();
-  html += '<div class="grid g3" style="margin-bottom:12px">'+
-    stat('Overdue', overdue, overdue? 'act now':'none')+
-    stat('Due this week', dueNow)+
-    stat('Given', given+' / '+pct, donePct+'%')+
+
+  html += '<div class="card">'+
+    '<div class="card-h"><div><div class="section-k">Health &amp; vaccines</div></div><span class="chip '+(overdue.length?'bad':dueNow.length?'warn':'ok')+'">'+
+      (overdue.length?overdue.length+' overdue':dueNow.length?dueNow.length+' due this week':'All up to date')+'</span></div>'+
+    '<div style="font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em">'+
+      (overdue.length ? plural(overdue.length,'vaccine')+' overdue' : dueNow.length ? plural(dueNow.length,'vaccine')+' due this week' : 'All up to date')+'</div>'+
+    '<div class="small" style="margin-top:3px">'+given.length+' given \u00B7 '+meds.length+' medicine records</div>'+
   '</div>';
 
-  var al = alertsFor(b);
-  if(al.length) html += al.map(function(a){
-    return '<div class="alert '+a.level+'"><span class="ic">'+a.ic+'</span><div><div class="t">'+esc(a.t)+'</div><div>'+esc(a.s)+'</div></div></div>';
-  }).join('');
+  if(overdue.length || dueNow.length){
+    html += '<div class="card"><div class="card-h"><h3 style="color:var(--red)">Needs action now</h3></div>';
+    html += (overdue.concat(dueNow)).map(function(v){
+      var bad = v.status==='overdue';
+      return '<div class="alert '+(bad?'bad':'warn')+'"><span class="ic">\u{1F489}</span><div style="flex:1">'+
+        '<div class="t">'+esc(v.name)+'</div>'+
+        '<div>Due '+fmtShort(v.due)+(bad?' \u00B7 '+plural(-diffDays(v.due,todayISO()),'day')+' late':' \u00B7 this week')+'</div>'+
+        '<div class="tiny">'+ageSpan(v.age)+' \u00B7 '+esc(v.route||'')+'</div></div>'+
+        '<button class="btn sm primary" data-act="give:'+esc(v.slot)+'" style="align-self:center">Given</button></div>';
+    }).join('')+'</div>';
+  }
+
+  var upcoming = sch.filter(function(v){ return v.status==='upcoming'; }).slice(0,4);
+  if(upcoming.length){
+    html += '<div class="card"><div class="card-h"><h3>Coming next</h3></div>'+
+      '<div class="grid">'+upcoming.map(function(v){
+        return '<div class="row" style="border-bottom:1px solid var(--line)"><span class="l"><b style="color:var(--ink)">'+esc(v.name)+'</b><br>'+ageSpan(v.age)+' \u00B7 '+esc(v.route||'')+'</span>'+
+          '<span class="r">'+fmtShort(v.due)+'</span></div>';
+      }).join('')+'</div></div>';
+  }
 
   html += '<div class="card"><div class="card-h"><h3>Vaccination programme</h3></div>'+
     '<div class="seg" style="margin-bottom:10px">'+
@@ -1104,7 +1293,7 @@ function viewHealth(){
         return '<button data-act="vacfilter:'+k+'" class="'+(f===k?'on':'')+'">'+l+'</button>';
       }).join('')+'</div>';
   if(!shown.length){
-    html += '<div class="empty">'+(f==='given'?'No vaccinations recorded yet.':'Nothing pending — well done.')+'</div>';
+    html += '<div class="empty">'+(f==='given'?'No vaccinations recorded yet.':'Nothing pending \u2014 well done.')+'</div>';
   } else {
     html += '<ul class="list">'+shown.map(function(v){
       var chip = v.status==='given' ? '<span class="chip ok">Given '+fmtShort(v.given.date)+'</span>' :
@@ -1114,27 +1303,33 @@ function viewHealth(){
         ? '<button class="btn sm ghost" data-act="del:vaccines:'+v.given.id+'" data-quiet="1">Undo</button>'
         : '<button class="btn sm primary" data-act="give:'+esc(v.slot)+'">Record</button>';
       return '<li><div class="li-main"><div class="li-t">'+esc(v.name)+' '+chip+'</div>'+
-        '<div class="li-s">'+ageSpan(v.age)+' · '+fmtShort(v.due)+' · '+esc(v.route||'')+'</div>'+
+        '<div class="li-s">'+ageSpan(v.age)+' \u00B7 '+fmtShort(v.due)+' \u00B7 '+esc(v.route||'')+'</div>'+
         (v.given && +v.given.cost ? '<div class="li-s">Cost '+money(v.given.cost)+'</div>' : '')+
         '</div>'+right+'</li>';
     }).join('')+'</ul>';
   }
-  html += '</div>';
+  html += '<div class="row" style="margin-top:10px"><span class="l">Programme completeness</span><span class="r">'+donePct+'%</span></div>'+
+    '<div class="progress"><i style="width:'+donePct+'%"></i></div>'+
+    '<button class="btn ghost block" style="margin-top:12px" data-act="settings">Edit vaccine schedule</button>'+
+  '</div>';
 
-  html += '<div class="card"><div class="card-h"><h3>Medication & treatment</h3>'+
+  html += '<div class="card"><div class="card-h"><h3>Medicines</h3>'+
     '<button class="btn sm primary" data-act="add:med">+ Add</button></div>'+
+    (withdrawals.length ? '<div class="note" style="margin-bottom:10px"><b>Egg withdrawal:</b> '+
+      withdrawals.map(function(m){ return esc(m.product)+' until '+fmtShort(addDays(m.date, +m.withdrawal)); }).join(', ')+
+      '. Do not sell eggs yet.</div>' : '')+
     listInner('meds', b.id, function(m){
-      return {title:m.product, sub:fmtDate(m.date)+' · '+m.cat+(m.withdrawal? ' · don\'t sell eggs for '+m.withdrawal+'d':''), right:money(m.cost)};
+      return {title:m.product, sub:fmtDate(m.date)+' \u00B7 '+m.cat+(m.withdrawal? ' \u00B7 don\'t sell eggs for '+m.withdrawal+'d':''), right:money(m.cost)};
     }, 'Nothing recorded. Add antibiotics, vitamins, dewormers here.')+
   '</div>';
 
   html += '<div class="card"><div class="card-h"><h3>Care guide</h3></div>'+
-    '<div class="small" style="margin-bottom:8px">Now: <b>'+esc(stage.name)+'</b> · '+ageLabel(ageDays(b))+'</div>'+
+    '<div class="small" style="margin-bottom:8px">Now: <b>'+esc(stage.name)+'</b> \u00B7 '+ageLabel(ageDays(b))+'</div>'+
     '<div class="mil">'+
-      guideRow('Chicks (0-8 weeks)', 'Keep 32-35°C in week 1, then drop 2-3°C each week. 24h light for the first 3 days. Space 10-12 birds/m². Feed chick mash.', stage.key==='chicks')+
-      guideRow('Growers (8-16 weeks)', 'Space 6-8 birds/m². Move to growers mash as the birds grow. Clean water always.', stage.key==='grower')+
+      guideRow('Chicks (0-8 weeks)', 'Keep 32-35\u00B0C in week 1, then drop 2-3\u00B0C each week. 24h light for the first 3 days. Space 10-12 birds/m\u00B2. Feed chick mash.', stage.key==='chicks')+
+      guideRow('Growers (8-16 weeks)', 'Space 6-8 birds/m\u00B2. Move to growers mash as the birds grow. Clean water always.', stage.key==='grower')+
       guideRow('Pre-lay (16-'+polWeeks(b)+' weeks)', 'Switch to layers mash, add oyster shell or limestone, and provide 1 nest box for every 5 hens.', stage.key==='prelay')+
-      guideRow('Layers ('+polWeeks(b)+'+ weeks)', 'Space 5-6 birds/m². Collect eggs early and keep nests clean. Never sell eggs during a medicine withdrawal.', stage.key==='layer')+
+      guideRow('Layers ('+polWeeks(b)+'+ weeks)', 'Space 5-6 birds/m\u00B2. Collect eggs early and keep nests clean. Never sell eggs during a medicine withdrawal.', stage.key==='layer')+
       guideRow('Water', 'Clean water always. Add glucose + electrolytes after transport and after vaccination.')+
       guideRow('Vaccines', 'Vaccinate early morning or evening. Use clean water, no chlorine, and thirst birds 1-2 hours before water vaccination.')+
       guideRow('Coccidiosis', 'Watch for bloody droppings weeks 3-6. Treat with amprolium per vet advice.')+
@@ -1165,29 +1360,33 @@ function viewEggs(){
   var t = S.eggs.filter(function(e){ return e.batchId===b.id && e.date===today; });
   var tEggs = sum(t, function(e){ return +e.collected||0; });
   var tSold = sum(t, function(e){ return +e.sold||0; });
-  var tRev = sum(t, function(e){ return (+e.sold||0)*(+e.pricePerEgg||0); });
   var layPct = st.live ? (tEggs/st.live*100) : 0;
+  var recovered = st.total ? Math.min(100, Math.round(st.income/st.total*100)) : 0;
 
   var html = batchBar();
-  html += '<div class="hero"><div class="num">'+trayN(tEggs)+'<small>trays today</small></div>'+
-    '<div class="age">'+round(layPct,1)+'% lay · '+plural(tEggs,'egg')+'</div>'+
-    '<div class="foot">'+st.live+' live hens · '+(st.firstEggDate? 'laying since '+fmtDate(st.firstEggDate) : 'no eggs recorded yet')+'</div></div>';
-
-  html += '<div class="quick" style="grid-template-columns:1fr 1fr">'+
-    '<button data-act="add:egg"><span class="ic">\u{1F95A}</span>Add eggs</button>'+
-    '<button data-act="add:income"><span class="ic">\u{1F4B5}</span>Other income</button>'+
+  html += '<div class="card">'+
+    '<div class="card-h"><div><div class="section-k">Egg money</div></div><span class="chip '+(tEggs?'ok':'')+'">'+trayN(tEggs)+' trays today</span></div>'+
+    '<div style="font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-.03em;color:var(--green);font-variant-numeric:tabular-nums">'+money(st.eggRevenue)+'</div>'+
+    '<div class="small" style="margin-top:2px">'+(st.eggSold>0 ? trayText(st.eggSold)+' sold \u00B7 '+(st.avgEggPrice?money2(st.avgEggPrice):'\u2014')+' per egg' : 'No eggs sold yet')+'</div>'+
+    '<div class="grid g3" style="margin-top:12px">'+
+      stat('Collected', trayN(st.eggTotal), 'trays')+
+      stat('Sold', trayN(st.eggSold), 'trays')+
+      stat('Broken', sum(S.eggs.filter(function(e){ return e.batchId===b.id; }), function(e){ return +e.broken||0; }), 'eggs')+
+    '</div>'+
+    '<div class="progress-row"><span>Money recovered</span><span>'+recovered+'%</span></div>'+
+    '<div class="progress"><i style="width:'+recovered+'%"></i></div>'+
+    '<p class="tiny" style="margin:6px 0 0">Spent '+money(st.total)+' \u00B7 earned '+money(st.income)+' (eggs + other income)</p>'+
+    '<div class="grid g2" style="margin-top:12px">'+
+      stat('Cost per egg', st.eggTotal?money2(st.costPerEgg):'\u2014')+
+      stat('Average lay', st.eggDays?round(st.avgLay,1)+'%':'\u2014', st.eggDays+' days')+
+    '</div>'+
+    '<div class="quick" style="margin:14px 0 0">'+
+      '<button class="main" data-act="add:egg"><span class="ic">\u{1F95A}</span>Record eggs</button>'+
+      '<button data-act="add:income"><span class="ic">\u{1F4B5}</span>Other income</button>'+
+    '</div>'+
   '</div>';
 
-  html += '<div class="grid g2" style="margin-bottom:12px">'+
-    stat('Trays collected', trayText(st.eggTotal), st.eggTotal.toLocaleString('en-US')+' eggs')+
-    stat('Average lay', round(st.avgLay,1)+'%', st.eggDays+' days')+
-    stat('Egg income', money(st.eggRevenue), st.eggSold+' sold')+
-    stat('Cost per egg', st.eggTotal? money2(st.costPerEgg) : '—')+
-    stat('Profit so far', money(st.profit), st.profit<0? 'still recovering cost':'')+
-    stat('Break-even', st.breakEvenEggs? st.breakEvenEggs.toLocaleString('en-US')+' eggs':'—')+
-  '</div>';
-
-  html += '<div class="card"><div class="card-h"><h3>Production & profit</h3></div>'+
+  html += '<div class="card"><div class="card-h"><h3>Production &amp; profit</h3><button class="btn sm ghost" data-act="report:batch">Report</button></div>'+
     '<div class="row"><span class="l">Egg revenue</span><span class="r">'+money(st.eggRevenue)+'</span></div>'+
     '<div class="row"><span class="l">Other income</span><span class="r">'+money(st.otherIncome)+'</span></div>'+
     '<div class="row"><span class="l">Total income</span><span class="r">'+money(st.income)+'</span></div>'+
@@ -1196,13 +1395,25 @@ function viewEggs(){
   '</div>';
 
   var rows = rowsFor('eggs', b.id).slice().sort(function(a,c){ return a.date<c.date?1:a.date>c.date?-1:0; }).slice(0,60);
-  html += '<div class="card flush"><div class="card-h" style="padding:14px 14px 0"><h3>Egg log</h3></div>'+
+  html += '<div class="card flush"><div class="card-h" style="padding:14px 14px 0"><h3>Egg records</h3><span class="small">'+trayText(st.eggTotal)+' total</span></div>'+
     (rows.length ? '<ul class="list">'+rows.map(function(e){
       var pct = st.live? (+e.collected||0)/st.live*100 : 0;
       return '<li><div class="li-main"><div class="li-t">'+trayText(e.collected)+' <span class="chip">'+round(pct,1)+'%</span></div>'+
-        '<div class="li-s">'+fmtDate(e.date)+(e.sold?' · sold '+trayText(e.sold)+' for '+money(+e.sold*+e.pricePerEgg):'')+(e.broken?' · '+plural(e.broken,'egg')+' broken':'')+'</div></div>'+
+        '<div class="li-s">'+fmtDate(e.date)+(e.sold?' \u00B7 sold '+trayText(e.sold)+' for '+money(+e.sold*+e.pricePerEgg):'')+(e.broken?' \u00B7 '+plural(e.broken,'egg')+' broken':'')+'</div></div>'+
+        '<div class="li-r" style="color:var(--green)">'+(e.sold?'+'+money(+e.sold*+e.pricePerEgg):'\u2014')+'</div>'+
         '<button class="delx" data-act="del:eggs:'+e.id+'" aria-label="Delete">\u2715</button></li>';
-    }).join('')+'</ul>' : '<div class="empty">No eggs recorded yet.</div>')+
+    }).join('')+'</ul>' : '<div class="empty">No eggs recorded yet. Laying usually starts around Week 18.</div>')+
+  '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>Other income</h3><button class="btn sm ghost" data-act="add:income">+ Add</button></div>'+
+    (function(){
+      var incs = rowsFor('incomes', b.id).slice().sort(function(a,c){ return a.date<c.date?1:a.date>c.date?-1:0; });
+      return incs.length ? '<ul class="list">'+incs.map(function(i){
+        return '<li><div class="li-main"><div class="li-t">'+esc(i.cat)+'</div><div class="li-s">'+fmtDate(i.date)+(i.notes?' \u00B7 '+esc(i.notes):'')+'</div></div>'+
+          '<div class="li-r" style="color:var(--green)">+'+money(i.amount)+'</div>'+
+          '<button class="delx" data-act="del:incomes:'+i.id+'" aria-label="Delete">\u2715</button></li>';
+      }).join('')+'</ul>' : '<div class="empty">No other income (spent hens, manure) recorded yet.</div>';
+    })()+
   '</div>';
   return html;
 }
@@ -1215,12 +1426,12 @@ function viewReports(){
   var st = computeStats(all? null : b.id);
   var title = all ? 'All flocks' : b.name;
 
-  var html = '<div class="seg no-print">'+
+  var html = backHome() + '<div class="seg no-print">'+
     '<button data-act="report:batch" class="'+(all?'':'on')+'">This flock</button>'+
     '<button data-act="report:all" class="'+(all?'on':'')+'">All flocks</button>'+
   '</div>';
   html += '<div class="card"><div class="card-h"><h2>'+esc(title)+'</h2></div>'+
-    '<div class="small">'+(S.settings.farmName?esc(S.settings.farmName)+' · ':'')+'prepared '+fmtDate(todayISO())+'</div>'+
+    '<div class="small">'+(S.settings.farmName?esc(S.settings.farmName)+' \u00B7 ':'')+'prepared '+fmtDate(todayISO())+'</div>'+
     '<div class="grid g3" style="margin-top:12px">'+
       stat('Total spend', money(st.total))+
       stat('Live birds', st.live.toLocaleString('en-US'))+
@@ -1249,7 +1460,8 @@ function viewReports(){
     '<div class="row"><span class="l">Value lost to deaths</span><span class="r">'+money(st.lostValue)+'</span></div>'+
     '<div class="row"><span class="l">Feed used</span><span class="r">'+kg(st.feedKg)+' kg</span></div>'+
     '<div class="row"><span class="l">Feed per bird</span><span class="r">'+kg(st.feedPerBird)+' kg</span></div>'+
-    '<div class="row"><span class="l">Feed cost per kg</span><span class="r">'+(st.costPerKg?money2(st.costPerKg):'—')+'</span></div>'+
+    '<div class="row"><span class="l">Feed cost per kg</span><span class="r">'+(st.costPerKg?money2(st.costPerKg):'\u2014')+'</span></div>'+
+    '<div class="row"><span class="l">Cost per egg</span><span class="r">'+(st.eggTotal?money2(st.costPerEgg):'\u2014')+'</span></div>'+
   '</div>';
 
   if(st.dead>0){
@@ -1258,7 +1470,7 @@ function viewReports(){
       barRows(st.causes, function(v){ return v+' birds'; })+'</div>';
   }
 
-  html += '<div class="card"><div class="card-h"><h3>Eggs & profit</h3></div>'+
+  html += '<div class="card"><div class="card-h"><h3>Eggs &amp; profit</h3></div>'+
     '<div class="row"><span class="l">Trays collected</span><span class="r">'+trayText(st.eggTotal)+'</span></div>'+
     '<div class="row"><span class="l">Eggs collected</span><span class="r">'+st.eggTotal.toLocaleString('en-US')+'</span></div>'+
     '<div class="row"><span class="l">Average lay</span><span class="r">'+round(st.avgLay,1)+'%</span></div>'+
@@ -1287,7 +1499,7 @@ function viewReports(){
 /* ---------------- SETTINGS ---------------- */
 function viewSettings(){
   var s = S.settings;
-  var html = '<div class="card"><div class="card-h"><h3>Farm</h3></div><form class="form" data-form="settings">'+
+  var html = backHome() + '<div class="card"><div class="card-h"><h3>Farm</h3></div><form class="form" data-form="settings">'+
     field('text','farmName','Farm name',s.farmName,'e.g. Kuku Farm, Kiambu')+
     '<div class="f2">'+field('text','currency','Currency',s.currency,'KSh')+field('number','bagKg','Feed bag size (kg)',s.bagKg,'70')+'</div>'+
     '<div class="f2">'+field('number','polWeeks','Point of lay (weeks)',s.polWeeks,'18 for hybrids, 20-24 for kienyeji')+field('number','traySize','Eggs per tray',s.traySize,'30')+'</div>'+
@@ -1297,6 +1509,9 @@ function viewSettings(){
   html += '<div class="card"><div class="card-h"><h3>Easier to use</h3></div>'+
     '<button class="btn '+(s.simple!==false?'primary':'ghost')+' block" data-act="toggle:simple">'+
       (s.simple!==false?'\u2714 ':'')+'Big buttons and pictures</button>'+
+    '<button class="btn '+(s.simple===false?'primary':'ghost')+' block" style="margin-top:8px" data-act="toggle:simple">'+
+      (s.simple===false?'\u2714 ':'')+'Smaller text'+
+    '</button>'+
   '</div>';
 
   html += '<div class="card"><div class="card-h"><h3>Vaccination programme</h3>'+
@@ -1304,15 +1519,16 @@ function viewSettings(){
     '<div class="tiny" style="margin-bottom:8px">Ages are in days from hatch. Changes apply to every flock.</div>'+
     '<ul class="list">'+S.schedule.map(function(t){
       return '<li><div class="li-main"><div class="li-t">'+esc(t.name)+'</div>'+
-        '<div class="li-s">day '+t.age+(t.repeat?' · repeats every '+t.repeat+'d':'')+' · '+esc(t.route||'')+'</div></div>'+
+        '<div class="li-s">day '+t.age+(t.repeat?' \u00B7 repeats every '+t.repeat+'d':'')+' \u00B7 '+esc(t.route||'')+'</div></div>'+
         '<span class="chip '+(t.enabled!==false?'ok':'')+'">'+(t.enabled!==false?'on':'off')+'</span>'+
         '<button class="btn sm ghost" data-act="edit:vaccinetpl:'+esc(t.key)+'">Edit</button></li>';
     }).join('')+'</ul></div>';
 
   html += '<div class="card"><div class="card-h"><h3>Advanced</h3></div>'+
-    '<p class="tiny" style="margin:0 0 10px">Most farms keep one flock at a time. Only start a new flock when this one is finished, sold or moved out — each flock keeps its own records.</p>'+
-    '<button class="btn ghost block" data-act="add:batch">Start a new flock…</button>'+
+    '<p class="tiny" style="margin:0 0 10px">Most farms keep one flock at a time. Only start a new flock when this one is finished, sold or moved out \u2014 each flock keeps its own records.</p>'+
+    '<button class="btn ghost block" data-act="add:batch">Start a new flock\u2026</button>'+
   '</div>';
+
   html += '<div class="card"><div class="card-h"><h3>Data</h3></div>'+
     '<div class="row"><span class="l">Last backup</span><span class="r">'+(s.lastBackup?fmtDate(s.lastBackup):'never')+'</span></div>'+
     '<div class="row"><span class="l">Storage</span><span class="r">'+(storageOK?'working':'blocked')+'</span></div>'+
@@ -1330,7 +1546,7 @@ function viewSettings(){
   '</div>';
 
   html += '<div class="card"><div class="card-h"><h3>About</h3></div>'+
-    '<p class="small" style="margin:0 0 10px">KukuTrack '+APP_VERSION+' — offline layer-flock manager. Your records are stored only on this phone. Export a backup regularly and keep it somewhere safe.</p>'+
+    '<p class="small" style="margin:0 0 10px">KukuTrack '+APP_VERSION+' \u2014 offline layer-flock manager. Your records are stored only on this phone. Export a backup regularly and keep it somewhere safe.</p>'+
     '<button class="btn ghost block" data-act="app:refresh">Check for updates</button>'+
   '</div>';
   return html;
@@ -1622,7 +1838,8 @@ function decorateSheet(root){
     plus.addEventListener('click', function(){ bump(1); });
   });
 
-  var pin = root.querySelector('input[name="price"]');
+  var form = root.querySelector('form[data-form]');
+  var pin = form && form.dataset.form==='feed' ? form.querySelector('input[name="price"]') : null;
   if(pin && !root.querySelector('.chips')){
     var seen = {}, prices = [];
     S.feeds.slice().sort(function(a,b){ return a.date<b.date?1:-1; }).forEach(function(r){

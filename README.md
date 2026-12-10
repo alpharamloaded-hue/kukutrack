@@ -6,7 +6,9 @@ An offline Android app for managing a layer flock from day-old chicks to point o
 
 ## Money first
 
-The home screen starts with **total spent**, then the one-tap cost actions (feed, expense, medicine, vaccine, eggs). The live-bird summary sits lower down because deaths are rare; the app's main job is keeping the money records straight.
+The home screen starts with **total money spent**, listed clearly as feed, vaccines, medicines, others (and chicks when a chick cost exists), then money in and profit. The live-bird summary follows, with the one-tap actions (add feed, bird died, other cost, eggs). The app's main job is keeping the money records straight.
+
+Four tabs stay within thumb reach: **Home, Feed, Eggs, Health**. A green **🌾 Add feed** pill floats above the tab bar on every screen. The flock page, costs, reports and settings open from Home, the ⋮ menu and the settings gear.
 
 ## Install on your phone
 
@@ -30,6 +32,8 @@ On first run the app opens with the farm's own figures already entered (300 chic
 Big buttons and pictures are on by default and can be switched off in **Settings → Easier to use**.
 ## What it does
 
+- **Home** — total spend with a per-cost breakdown, money in, profit, live birds, age, feed today, eggs today, urgent alerts and the latest records.
+- **Feed page** — recommended grams per bird per day, kg for the whole flock, feed type for the stage, how long one 70 kg bag lasts, all feed bought, bags, average price per kg and the feeding guide.
 - **Flock & mortality** — number of chicks, live count, every death recorded with date, count, cause and notes; mortality % and cause breakdown.
 - **Age tracking** — one clear age (e.g. **5 weeks 1 day**, or days for very young chicks), growth stage, point-of-lay countdown, milestones and age at first egg.
 - **Costs** — chicks, feed (bags or kg), vaccines, medication and other expenses. The total-cost card lists each category in **KSh** (feed, vaccines, medicines, others), plus total spend and cost per live bird.
@@ -59,7 +63,8 @@ Push a change to `main`; GitHub Pages redeploys automatically. Pages are network
 | `manifest.webmanifest` | Install metadata |
 | `sw.js` | Offline cache |
 | `icons/` | App icons |
-| `.github/workflows/pages.yml` | Deploy to GitHub Pages |
+| `src/` and `tools/` | Build sources and local tests (not published) |
 
 Local test: `node tools/serve.js` then open `http://localhost:8899/`.
+Build: `node tools/build.js` joins `src/01-head.html` + `src/02-core.js` + `src/03-views.js` + `src/04-views2.js` + `src/05-app.js` into the single-file `index.html`.
 Checks: `node tools/check.js` (JS syntax) and `node tools/selftest.js` (calculations).
